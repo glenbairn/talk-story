@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F0F6F1">
+<meta name="description" content="Talk Story — learn fo understand Pidgin (Hawaiʻi Creole). A beginner's app for comprehension and appreciation of Hawaiʻi's own language.">
+<title>Talk Story — learn fo understand Pidgin</title>
+<style>
+/* ============ Talk Story ============ */
+:root{
+  --bg:#F0F6F1;
+  --card:#FBFEFB;
+  --ink:#22332A;
+  --muted:#52685A;
+  --line:#D9E8DC;
+  --accent:#10795C;
+  --ocean:#0C7C6A;
+  --good:#2E7D32;
+  --bad:#C0392B;
+  --story-bg:#E4F0E7;
+  --story-edge:#147D72;
+  --use-bg:#E7F4EC;
+  --use-edge:#2E7D32;
+  --warn-bg:#FBE5E0;
+  --warn-edge:#C0392B;
+  --disp:"Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Varela Round","Comfortaa","Trebuchet MS",Verdana,system-ui,sans-serif;
+  --sans:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --radius:16px;
+  --shadow:0 2px 8px rgba(20,60,40,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.5;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ocean);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---- header ---- */
+.top{
+  padding:14px 16px 12px;
+  background:linear-gradient(160deg,#D3EBD9 0%,#F0F6F1 70%);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.brand .shaka{font-size:30px;transform:rotate(-12deg)}
+.brand h1{font-family:var(--disp);font-size:24px;letter-spacing:.5px;color:#0B5A3C;line-height:1.1}
+.brand p{font-size:12.5px;color:var(--muted)}
+
+/* ---- layout ---- */
+#app{
+  max-width:760px;margin:0 auto;
+  padding:14px 14px calc(88px + env(safe-area-inset-bottom));
+}
+.view>*+*{margin-top:14px}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+h2{font-family:var(--disp);font-size:19px;margin-bottom:2px}
+h3{font-family:var(--disp);font-size:16.5px}
+.sub{color:var(--muted);font-size:13.5px}
+.small{font-size:12.5px;color:var(--muted)}
+
+/* ---- tab bar ---- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:#FBFEFB;border-top:2px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:6px 2px;border-radius:12px;color:var(--muted);min-height:52px;
+}
+.tabbar .t-icon{font-size:19px;line-height:1}
+.tabbar .t-pidgin{font-family:var(--disp);font-size:12.5px;line-height:1.15}
+.tabbar .t-eng{font-size:9.5px;opacity:.75;line-height:1}
+.tabbar button[aria-current="true"]{color:var(--accent);background:#E6F3EA}
+
+/* ---- level dial ---- */
+.dial{
+  display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+}
+.dial::-webkit-scrollbar{height:6px}
+.dial::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.dialbtn{
+  flex:0 0 auto;width:82px;scroll-snap-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:6px 2px;border-radius:14px;
+}
+.dialbtn .bub{
+  width:54px;height:54px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-size:21px;color:#fff;
+  border:3px solid transparent;
+  box-shadow:var(--shadow);
+}
+.dialbtn .nm{font-size:11px;line-height:1.2;text-align:center;color:var(--ink);font-weight:600}
+.dialbtn.locked .bub{background:#B4C6B9!important;color:#fff}
+.dialbtn.locked .nm{color:var(--muted)}
+.dialbtn[aria-pressed="true"] .bub{border-color:var(--ink);transform:scale(1.06)}
+.dialbtn[aria-pressed="true"] .nm{text-decoration:underline}
+
+.levelhead{border-radius:var(--radius);padding:13px 14px;border:1px solid var(--line)}
+.levelhead h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lvl-tag{
+  font-size:12px;color:#fff;border-radius:999px;padding:2px 10px;
+  font-family:var(--sans);font-weight:700;letter-spacing:.4px;
+}
+
+/* ---- chips / builder ---- */
+.slotgroup{margin-top:10px}
+.slotgroup .lbl{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  padding:8px 13px;font-size:14.5px;min-height:40px;
+}
+.chip[aria-pressed="true"]{color:#fff;border-color:transparent;font-weight:700}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.framechips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+
+.builderout{
+  margin-top:14px;border-radius:14px;padding:14px;
+  border:1.5px dashed var(--line);background:#fff;
+}
+.big-p{font-family:var(--disp);font-size:21px;line-height:1.3}
+.gloss{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:5px}
+.gloss::before{content:"gloss  ";font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#5A7565}
+.eng{font-size:15px;margin-top:5px}
+.eng::before{content:"english  ";font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#5A7565}
+.rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* ---- buttons ---- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:12px;padding:10px 16px;font-weight:700;min-height:44px;
+  border:1.5px solid var(--line);background:#fff;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.bad{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.98)}
+
+/* ---- pattern cards ---- */
+.pattern{border-left:6px solid var(--accent)}
+.pattern .frame{
+  display:inline-block;font-family:var(--mono);font-size:13px;
+  background:#E7F0E9;border-radius:8px;padding:3px 9px;margin:6px 0 8px;
+}
+.pattern .rule{font-size:14.5px}
+.exrow{
+  padding:10px 0 2px;border-top:1px dashed var(--line);margin-top:10px;
+}
+.exrow .p{font-family:var(--disp);font-size:16.5px}
+
+/* ---- notes ---- */
+.note{border-radius:12px;padding:12px 13px;margin-top:12px;font-size:14px}
+.note h4{font-family:var(--disp);font-size:14px;margin-bottom:4px}
+.note.story{background:var(--story-bg);border-left:4px solid var(--story-edge)}
+.note.use{background:var(--use-bg);border-left:4px solid var(--use-edge)}
+.note.warn{background:var(--warn-bg);border-left:4px solid var(--warn-edge)}
+
+
+/* ---- segmented control ---- */
+.seg{display:flex;background:#E1EBE4;border-radius:12px;padding:4px;gap:4px}
+.seg button{
+  flex:1;border-radius:9px;padding:9px 6px;font-weight:700;font-size:14px;
+  color:var(--muted);min-height:42px;
+}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+
+/* ---- practice ---- */
+.statrow{display:flex;gap:10px;flex-wrap:wrap}
+.stat{
+  flex:1;min-width:110px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;text-align:center;
+}
+.stat .v{font-family:var(--disp);font-size:21px}
+.stat .k{font-size:11.5px;color:var(--muted)}
+.promptcard{text-align:center;padding:22px 16px}
+.promptcard .lead{font-size:13px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.promptcard .main{font-family:var(--disp);font-size:22px;margin:10px 0;line-height:1.35}
+.reveal{border-top:1.5px dashed var(--line);margin-top:14px;padding-top:14px;text-align:left}
+.gradebtns{display:flex;gap:10px;margin-top:14px}
+.gradebtns .btn{flex:1;font-size:16px;min-height:52px}
+.lvlchip{display:inline-block;font-size:11px;color:#fff;border-radius:999px;padding:2px 9px;font-weight:700}
+
+/* ---- build um tiles ---- */
+.buildarea{
+  min-height:56px;border:2px dashed var(--line);border-radius:12px;
+  display:flex;flex-wrap:wrap;gap:7px;padding:9px;margin:12px 0;
+  background:#fff;
+}
+.tilepool{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.tile{
+  background:#fff;border:1.5px solid #B9D6C1;border-radius:10px;
+  padding:9px 13px;font-family:var(--disp);font-size:16px;min-height:42px;
+  box-shadow:0 2px 0 #B9D6C1;
+}
+.tile:disabled{opacity:.3}
+.buildarea .tile{background:#E1F1E6}
+
+/* ---- listen choices ---- */
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choice{
+  text-align:left;border:1.5px solid var(--line);background:#fff;
+  border-radius:12px;padding:12px 14px;font-size:15px;min-height:48px;
+}
+.choice.correct{border-color:var(--good);background:#E7F4EC;font-weight:700}
+.choice.wrong{border-color:var(--bad);background:var(--warn-bg)}
+.choice:disabled{cursor:default}
+
+/* ---- vocab ---- */
+.wordgrid{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px}
+@media(min-width:560px){.wordgrid{grid-template-columns:1fr 1fr}}
+.wordcard{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  display:flex;gap:9px;align-items:flex-start;
+}
+.wordcard .w{font-family:var(--disp);font-size:16.5px}
+.wordcard .m{font-size:13.5px}
+.wordcard .meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.origintag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;vertical-align:1px}
+.knowbtn{margin-left:auto;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);font-size:15px}
+.knowbtn[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.flagged{font-size:11px;color:#A72E23;background:#FBE5E0;border-radius:6px;padding:1px 6px;font-weight:700}
+
+/* ---- real kine ---- */
+.realitem{padding:11px 0;border-top:1px dashed var(--line)}
+.realitem:first-of-type{border-top:none}
+.realitem .p{font-family:var(--disp);font-size:16.5px}
+.realitem .n{font-size:13.5px;color:var(--muted);margin-top:2px}
+.resource{padding:10px 0;border-top:1px dashed var(--line)}
+.resource b{font-family:var(--disp)}
+
+/* ---- progress ---- */
+.bar{height:10px;background:#E1EBE4;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar .fill{height:100%;border-radius:6px;background:var(--accent);transition:width .3s}
+.lvlprog{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px dashed var(--line)}
+.lvlprog:first-of-type{border-top:none}
+.lvlprog .bub{width:40px;height:40px;flex:0 0 auto;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:17px}
+.lvlprog .info{flex:1;min-width:0}
+.masteryrow{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13.5px}
+.masteryrow .nm{flex:1}
+.masteryrow .bar{flex:1.2;margin:0}
+.originbar{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin-top:8px}
+.originkey{display:flex;flex-wrap:wrap;gap:6px 13px;margin-top:9px;font-size:12px}
+.originkey .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+/* ---- toast ---- */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+  bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;
+  background:var(--ink);color:#F0F6F1;border-radius:999px;
+  padding:10px 20px;font-family:var(--disp);font-size:16px;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.good{background:var(--good)}
+#toast.miss{background:#46626B}
+
+/* ---- footer ---- */
+.foot{
+  margin-top:26px;padding:16px 8px 8px;text-align:center;
+  color:var(--muted);font-size:13px;border-top:1px solid var(--line);
+}
+.foot .tag{font-family:var(--disp);color:#0B5A3C;margin-top:8px}
+
+details.aboutbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+details.aboutbox summary{font-family:var(--disp);font-size:15.5px;cursor:pointer}
+details.aboutbox .inner{margin-top:9px;font-size:14px}
+details.aboutbox .inner p+p{margin-top:8px}
+
+.divider{border:none;border-top:1.5px dashed var(--line);margin:14px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="shaka" aria-hidden="true">🤙</span>
+    <div>
+      <h1>Talk Story</h1>
+      <p>learn fo understand Pidgin — Hawaiʻi Creole</p>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section id="view-learn" class="view" aria-label="Try Learn"></section>
+  <section id="view-practice" class="view" aria-label="Try Say" hidden></section>
+  <section id="view-listen" class="view" aria-label="Wat Dat Mean" hidden></section>
+  <section id="view-real" class="view" aria-label="Real Kine" hidden></section>
+  <section id="view-progress" class="view" aria-label="How You Stay" hidden></section>
+
+  <footer class="foot">
+    <p>Pidgin belongs to da local community. Dis app is fo understanding an appreciation first —
+    if you stay new, listen plenny before you talk. Real speakers, writers, an kūpuna are da true teachers.</p>
+    <p class="tag">small kine at a time — a hui hou 🌺</p>
+  </footer>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button data-tab="learn" aria-current="true"><span class="t-icon" aria-hidden="true">🌺</span><span class="t-pidgin">Try Learn</span><span class="t-eng">Learn</span></button>
+  <button data-tab="practice"><span class="t-icon" aria-hidden="true">🗣️</span><span class="t-pidgin">Try Say</span><span class="t-eng">Practice</span></button>
+  <button data-tab="listen"><span class="t-icon" aria-hidden="true">💭</span><span class="t-pidgin">Wat Dat Mean</span><span class="t-eng">Understand</span></button>
+  <button data-tab="real"><span class="t-icon" aria-hidden="true">🌴</span><span class="t-pidgin">Real Kine</span><span class="t-eng">Out in da World</span></button>
+  <button data-tab="progress"><span class="t-icon" aria-hidden="true">📈</span><span class="t-pidgin">How You Stay</span><span class="t-eng">Progress</span></button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ===================== DATA: LEVELS & PATTERNS ===================== */
+
+const LEVELS = [
+{
+  n:1, name:"Howzit", sub:"greetings & da sound", color:"#1864AB", tint:"#DEEAF6",
+  intro:"Start hea: da greetings everybody uses, an da sound system dat makes Pidgin, Pidgin.",
+  patterns:[
+    {id:"p1a", name:"Howzit & da greetings", frame:"Howzit / Eh / Aloha + [who]",
+     rule:"\"Howzit\" comes from \"how is it,\" but it stay its own word now — one greeting, not really one question. \"Eh\" opens a conversation. \"Shoots\" an \"K den\" close um. \"Rajah dat\" means got it, an \"garans\" means guaranteed.",
+     ex:[
+      {p:"Howzit, braddah!", g:"how's-it, brother", e:"Hey, how's it going, man?"},
+      {p:"K den, a hui hou!", g:"okay then, until-we-meet-again", e:"Alright then — see you soon!"},
+      {p:"Rajah dat. Shoots!", g:"roger that. shoots(deal)", e:"Got it. Sounds good!"}
+     ],
+     note:{kind:"story", title:"Da Story: why \"Pidgin\" wit one capital P",
+      text:"Linguists call dis language Hawaiʻi Creole (ISO 639-3: hwc). A pidgin is a contact language nobody speaks natively; a creole is what happens when children grow up speaking it as their first language — a full mother tongue with full grammar. Dat happened in Hawaiʻi by the early 1900s. But locals kept the old name, Pidgin, an wear it with pride — so dis app does too. In 2015 the U.S. Census Bureau officially recognized Pidgin as a language spoken at home in Hawaiʻi."}
+    },
+    {id:"p1b", name:"Da sound", frame:"dis, dat, braddah, bettah",
+     rule:"Pidgin get its own sound system, consistent as any language's. TH becomes D or T: this→dis, that→dat, think→tink, three→tree. R after a vowel softens to \"ah\": better→bettah, sister→sistah, later→latah. An vowels stay full an clear — no mumbled-down vowels like mainland English.",
+     ex:[
+      {p:"Dis my braddah.", g:"this my brother", e:"This is my brother."},
+      {p:"No do dat, brah.", g:"NOT do that, bro", e:"Don't do that, man."},
+      {p:"Try come bettah latah.", g:"TRY(please) come better later", e:"It'd be better if you came later."}
+     ],
+     note:{kind:"use", title:"How fo hear da real sound",
+      text:"Dis app teaches da sound system in writing, on purpose — no robot voice can do Pidgin justice, so we no use one. Fo da real sound — da rhythm, da full vowels, da falling questions — listen to real speakers: local radio, local comedy, YouTube, aunties an uncles talking story. Dat's da real classroom, an it stay free."}
+    },
+    {id:"p1c", name:"Yeah? Ah? & da falling question", frame:"[statement], yeah?  /  You like go? (pitch falls ↘)",
+     rule:"Tag words \"yeah?\" an \"ah?\" invite agreement, like \"right?\" An hea's da famous one: Pidgin yes/no questions FALL in pitch at da end, where mainland English rises. \"You like go?\" said with a fall stay one hundred percent a question. Dis is rule-governed intonation — a real grammar feature, not a flat voice.",
+     ex:[
+      {p:"Ono, yeah?", g:"delicious, yeah?", e:"It's delicious, isn't it?"},
+      {p:"Hot today, ah?", g:"hot today, ah?", e:"It's hot today, huh?"},
+      {p:"You like go?", g:"you want go (pitch falls ↘)", e:"Do you want to go?"}
+     ],
+     note:{kind:"use", title:"How fo use um: listen first",
+      text:"Comprehension is fo everybody. But one newcomer performing a Pidgin accent can land as mockery, even if you no mean um li dat. Da local rule: if it not natural, no force um. Understand plenty, speak small kine, let it come on its own."}
+    }
+  ]
+},
+{
+  n:2, name:"Da Baby Cute", sub:"articles & no need \"is\"", color:"#7126A8", tint:"#EBE1F3",
+  intro:"Two small words — da an one — an da first big grammar rule: Pidgin no need one word fo \"is.\"",
+  patterns:[
+    {id:"p2a", name:"Da & one", frame:"da + [noun]  /  one + [noun]",
+     rule:"\"Da\" is da definite article (the). \"One\" is da indefinite article (a / an) — some linguists an writers spell um \"wan,\" same word. Every language draws dis line its own way; dis is Pidgin's way.",
+     ex:[
+      {p:"da beach", g:"the beach", e:"the beach"},
+      {p:"one plate lunch", g:"a plate lunch", e:"a plate lunch"},
+      {p:"Da keiki like one shave ice.", g:"the kid want a shave-ice", e:"The kid wants a shave ice."}
+     ]
+    },
+    {id:"p2b", name:"No need \"is\"", frame:"[da + noun] + [describing word]",
+     rule:"To say something IS some way, Pidgin puts da two side by side: \"Da baby cute.\" Dis is not dropping anything — Pidgin's grammar never required a linking verb hea in da first place. Russian, Hawaiian, Arabic, an hundreds of odda languages work exactly da same. Da pattern is complete as it stands.",
+     ex:[
+      {p:"Da baby cute.", g:"the baby cute", e:"The baby is cute."},
+      {p:"Da waves big today.", g:"the waves big today", e:"The waves are big today."},
+      {p:"Da poke fresh.", g:"the poke fresh", e:"The poke is fresh."}
+     ]
+    },
+    {id:"p2c", name:"He one fisherman", frame:"[somebody] + one + [what dey is]",
+     rule:"Same rule works fo saying what somebody or something IS: \"He one fisherman.\" No linking verb needed dea either.",
+     ex:[
+      {p:"He one fisherman.", g:"he a fisherman", e:"He's a fisherman."},
+      {p:"She one nurse.", g:"she a nurse", e:"She's a nurse."},
+      {p:"Dis my hale.", g:"this my house", e:"This is my house."}
+     ],
+     note:{kind:"story", title:"Da Story: built on da plantation",
+      text:"From 1835, sugar plantations brought workers from Hawaiʻi, China, Portugal (Madeira an da Azores), Japan, Okinawa, Korea, an da Philippines — all working side by side, needing one common language. Dey built one, on a Hawaiian an English base, wit everybody's home languages woven in. You can still read da roster in da words: kaukau, bento, malasada, char siu, adobo, kim chee. Pidgin is da language of all of dem at once."}
+    }
+  ]
+},
+{
+  n:3, name:"Stay", sub:"where, how & wat stay happening", color:"#A81C7E", tint:"#F3DFED",
+  intro:"One small word, three jobs. Learning fo hear which job \"stay\" stay doing is a real Pidgin skill.",
+  patterns:[
+    {id:"p3a", name:"Stay = where", frame:"[somebody/something] + stay + [place]",
+     rule:"\"Stay\" tells you where somebody or something is right now.",
+     ex:[
+      {p:"Da car stay outside.", g:"the car STAY outside", e:"The car is outside."},
+      {p:"Aunty stay at da store.", g:"aunty STAY at the store", e:"Aunty is at the store."},
+      {p:"Da slippahs stay by da door.", g:"the slippers STAY by the door", e:"The slippers are by the door."}
+     ]
+    },
+    {id:"p3b", name:"Stay = how (right now)", frame:"[somebody] + stay + [feeling/condition]",
+     rule:"\"Stay\" also marks a temporary state — how something stay right now, as opposed to how it is in general. Compare: \"Da water cold\" (das how da water is, in general) vs \"Da water stay cold\" (today, right now). Two different meanings, cleanly marked by grammar.",
+     ex:[
+      {p:"I stay tired.", g:"I STAY tired", e:"I'm tired (right now)."},
+      {p:"Da water stay cold today.", g:"the water STAY cold today", e:"The water is cold today."},
+      {p:"He stay huhu.", g:"he STAY angry", e:"He's upset (at the moment)."}
+     ]
+    },
+    {id:"p3c", name:"Stay + -ing = happening now", frame:"[somebody] + stay + [verb]-ing",
+     rule:"Wit an -ing verb, \"stay\" marks action in progress — happening as we speak.",
+     ex:[
+      {p:"Da cat stay eating.", g:"the cat STAY eat-ing", e:"The cat is eating (right now)."},
+      {p:"I stay working, call you back.", g:"I STAY work-ing, call you back", e:"I'm working — I'll call you back."},
+      {p:"Dey stay surfing.", g:"they STAY surf-ing", e:"They're out surfing."}
+     ],
+     note:{kind:"story", title:"Da Story: da Portuguese fingerprint",
+      text:"Some linguists see Portuguese in \"stay\": Portuguese has estar, a special \"be\" fo locations an temporary states — exactly da jobs \"stay\" does. Madeira an Azores families was right dea on da plantations, so da timing fits. It's a likely influence, not a proven one, an scholars say so plainly — dis app will too. Bonus: \"How you stay?\" means \"how are you doing?\" — check da Progress tab."}
+    }
+  ]
+},
+{
+  n:4, name:"Wen & Goin", sub:"da tense system", color:"#D02B2B", tint:"#F8E1E1",
+  intro:"Pidgin marks time wit small words BEFORE da verb — an da verb itself never changes. Dis is a complete tense system.",
+  patterns:[
+    {id:"p4a", name:"Wen = past", frame:"[somebody] + wen + [verb]",
+     rule:"\"Wen\" before da verb marks past tense. Da verb stays in one form, always — da particle carries all da time information. Linguists gloss um jus like dis: I PAST eat.",
+     ex:[
+      {p:"I wen eat.", g:"I PAST eat", e:"I ate."},
+      {p:"She wen catch one big ulua.", g:"she PAST catch a big ulua", e:"She caught a big trevally."},
+      {p:"We wen go beach.", g:"we PAST go beach", e:"We went to the beach."}
+     ]
+    },
+    {id:"p4b", name:"Goin = future", frame:"[somebody] + goin + [verb]",
+     rule:"\"Goin\" (some say an write \"gon\") before da verb marks da future.",
+     ex:[
+      {p:"I goin eat.", g:"I FUTURE eat", e:"I'm going to eat."},
+      {p:"She goin come bumbai.", g:"she FUTURE come later", e:"She'll come by later."},
+      {p:"We goin cook rice.", g:"we FUTURE cook rice", e:"We're going to cook rice."}
+     ]
+    },
+    {id:"p4c", name:"Pau = done", frame:"[somebody] + pau + [verb]",
+     rule:"\"Pau\" marks completed action — finished, done. It's a Hawaiian loanword doing grammar work inside Pidgin. Works alone too: \"Pau!\" means \"done!\" An \"pau hana\" — work finished — is da sweetest phrase in da language.",
+     ex:[
+      {p:"I pau eat.", g:"I FINISH eat", e:"I'm done eating."},
+      {p:"You pau work?", g:"you FINISH work (↘)", e:"Are you done with work?"},
+      {p:"Pau hana time!", g:"FINISH work time", e:"Work's done — quitting time!"}
+     ]
+    },
+    {id:"p4d", name:"Plain verb = every time", frame:"Every day + [somebody] + [verb]",
+     rule:"Fo things dat happen regularly — habits, routines, general truths — Pidgin uses da plain verb wit no marker at all. Da absence of a marker IS da marker.",
+     ex:[
+      {p:"Every day I surf.", g:"every day I surf (no marker = habitual)", e:"I surf every day."},
+      {p:"She cook rice every night.", g:"she cook rice every night", e:"She cooks rice every night."}
+     ],
+     note:{kind:"story", title:"Da Story: da kids wen build da grammar",
+      text:"Da adults on da plantation spoke a rough contact pidgin. Deir kids, growing up together by da early 1900s, turned um into a native language — an native languages demand full grammar. Da tense particles (wen, goin, stay, pau) are dat grammar: a complete tense-aspect system built from particles, da same family of solutions you find in Chinese aspect markers or Tok Pisin in Papua New Guinea. Children's minds built dis. Dat's how creoles happen."}
+    }
+  ]
+},
+{
+  n:5, name:"Get, No & Nomo", sub:"there is, have & how fo say no", color:"#BB530A", tint:"#F5E7DD",
+  intro:"How Pidgin says something exists, something used to exist, an how um says no — wit one important false friend fo watch.",
+  patterns:[
+    {id:"p5a", name:"Get = there is / have", frame:"Get + [thing]  /  [somebody] + get + [thing]",
+     rule:"\"Get\" does two jobs: it says something exists (\"Get choke people\" — there are tons of people), an it marks possession (\"I get one truck\" — I have a truck).",
+     ex:[
+      {p:"Get choke people at da beach.", g:"GET(there-is) plenty people at the beach", e:"There are tons of people at the beach."},
+      {p:"I get one truck.", g:"I have a truck", e:"I have a truck."},
+      {p:"Get one new poke shop in town.", g:"GET(there-is) a new poke shop in town", e:"There's a new poke shop in town."}
+     ]
+    },
+    {id:"p5b", name:"Had = get, befo time", frame:"Had + [thing]",
+     rule:"\"Had\" is da past of existential \"get\": something used to exist, used to be dea.",
+     ex:[
+      {p:"Had planny fish befo time.", g:"HAD(there-was) plenty fish before-time", e:"There used to be plenty of fish in the old days."},
+      {p:"Had one crack seed store hea.", g:"HAD(there-was) a crack-seed store here", e:"There used to be a crack seed store here."}
+     ]
+    },
+    {id:"p5c", name:"No, neva & nomo", frame:"no + [verb]  /  neva + [verb]  /  nomo + [thing]",
+     rule:"Three negators, three jobs. \"No\" negates present an general statements: \"I no like\" (I don't want to). \"Neva\" negates da past: \"I neva go\" (I didn't go). \"Nomo\" negates existence: \"Nomo kaukau\" (there's no food). Fo saying somebody is NOT something, Pidgin uses \"not\": \"He not da boss.\"",
+     ex:[
+      {p:"I no like.", g:"I NOT want", e:"I don't want to."},
+      {p:"I neva go yesterday.", g:"I PAST-NOT go yesterday", e:"I didn't go yesterday."},
+      {p:"Nomo kaukau in da fridge.", g:"NO-MORE food in the fridge", e:"There's no food in the fridge."}
+     ],
+     note:{kind:"warn", title:"Watch out: neva ≠ English \"never\"",
+      text:"\"I neva go\" jus means \"I didn't go\" — one time, past tense, pau. It does NOT mean \"I have never gone.\" Dis is da number-one false friend fo new listeners. (Wit a time word like \"befo,\" it can cover English never-territory: \"I neva eat poke befo\" — I've never had poke before. Context tells you which.)"}
+    },
+    {id:"p5d", name:"", frame:"", rule:"", ex:[],
+     note:{kind:"story", title:"Da Story: da English Standard Schools",
+      text:"From 1924 to 1948, Hawaiʻi ran \"English Standard Schools\" — public schools dat sorted children by an English test. Pidgin-speaking kids, most of dem local, was kept out an kept down; plenty got punished jus fo talking deir home language. Generations grew up being told deir language was broken English. It wasn't. It never was. Dat history is why respect fo Pidgin matters so much today — an why scholars fought so hard fo set da record straight."}
+    }
+  ]
+},
+{
+  n:6, name:"Like, Fo & Can", sub:"wanting, purpose & ability", color:"#645000", tint:"#E9E7DB",
+  intro:"How Pidgin says want, how um connects verbs wit \"fo,\" an da most local sentence ever built from da word \"can.\"",
+  patterns:[
+    {id:"p6a", name:"Like = want", frame:"[somebody] + like + [verb]",
+     rule:"\"Like\" before a verb means want to. \"I like go\" = I want to go. Simple, clean, systematic.",
+     ex:[
+      {p:"I like go beach.", g:"I want go beach", e:"I want to go to the beach."},
+      {p:"You like eat?", g:"you want eat (↘)", e:"Do you want to eat?"},
+      {p:"I no like.", g:"I NOT want", e:"I don't want to."}
+     ]
+    },
+    {id:"p6b", name:"Fo = to", frame:"[describing word] + fo + [verb]",
+     rule:"\"Fo\" is Pidgin's purpose an infinitive marker — da connector English spells \"to.\" \"Hard fo park\" = hard to park. \"I came fo help\" = I came to help. Same slot, Pidgin's own word.",
+     ex:[
+      {p:"Hard fo find parking in town.", g:"hard FO(to) find parking in town", e:"It's hard to find parking in town."},
+      {p:"I came fo help.", g:"I came FO(to) help", e:"I came to help."},
+      {p:"Good fun fo surf ova dea.", g:"good fun FO(to) surf over there", e:"It's really fun to surf over there."}
+     ]
+    },
+    {id:"p6c", name:"Can / no can", frame:"can + [verb]  /  no can",
+     rule:"\"Can\" an \"no can\" handle ability an permission, an dey stand on deir own as complete answers. Da proverb says da rest.",
+     ex:[
+      {p:"Can come tomorrow?", g:"can come tomorrow (↘)", e:"Can you come tomorrow?"},
+      {p:"No can.", g:"NOT can", e:"Can't. / No can do."},
+      {p:"If can, can. If no can, no can.", g:"if can, can. if NOT can, NOT can", e:"If it works out, great; if not, no stress."}
+     ]
+    },
+    {id:"p6d", name:"Try = please (+ um = it)", frame:"Try + [verb]  /  [verb] + um",
+     rule:"\"Try\" softens a request into politeness: \"Try wait\" means please hold on — nobody stay attempting to wait. An \"um\" (from \"him\") is da little object word fo it / him / her: \"Try um!\" = give it a shot. \"Chance um!\" = go for it.",
+     ex:[
+      {p:"Try wait.", g:"TRY(please) wait", e:"Please hold on a second."},
+      {p:"Try pass da shoyu.", g:"TRY(please) pass the shoyu", e:"Please pass the shoyu."},
+      {p:"Chance um!", g:"chance UM(it)", e:"Go for it!"}
+     ],
+     note:{kind:"story", title:"Da Story: Da Pidgin Coup",
+      text:"In 1999, a schools superintendent blamed Pidgin fo low test scores. Linguists an educators at UH Mānoa — dey called demselves Da Pidgin Coup, including Kent Sakoda an Jeff Siegel — answered wit da research: Pidgin is a full, rule-governed language, an respecting a child's home language helps learning, not hurts. Charlene Sato had spent da '80s an '90s proving da same. UH Mānoa's center fo Pidgin an creole studies carries her name today."}
+    }
+  ]
+},
+{
+  n:7, name:"Da Kine & Dem", sub:"da all-purpose kine", color:"#2E7D32", tint:"#E2EDE2",
+  intro:"Da most famous word in da language, da word fo \"an dem,\" an all da kine words fo how much.",
+  patterns:[
+    {id:"p7a", name:"Da kine", frame:"da kine = [whatever we both already know]",
+     rule:"\"Da kine\" (from \"the kind\") is da all-purpose placeholder — it stands in fo whatever both speakers already know. It can work as a noun, a verb, or a describing word. Dis is not vagueness: it only works because of shared context, which is exactly why it's da heart of talking story.",
+     ex:[
+      {p:"Eh, you get da kine?", g:"hey, you have DA-KINE(the thing) (↘)", e:"Hey, do you have the... you know, the thing?"},
+      {p:"We wen go da kine last week.", g:"we PAST go DA-KINE last week", e:"We went to that place (you know the one) last week."},
+      {p:"She stay all da kine today.", g:"she STAY all DA-KINE today", e:"She's all... you know how she gets... today."}
+     ],
+     note:{kind:"use", title:"How fo use um",
+      text:"Da kine only works when you BOTH know. Dat's da whole point — it's proof of shared context, a word dat says \"we no need spell um out, we get um.\" If da oddah person no can fill in da blank, use da real word."}
+    },
+    {id:"p7b", name:"Dem = & company", frame:"[name] + dem",
+     rule:"A name plus \"dem\" means dat person AN deir folks — family, friends, crew. \"Keoni dem\" = Keoni an his people. Linguists call dis an associative plural; plenty languages get um (Japanese -tachi does da same job). English jus happens not to.",
+     ex:[
+      {p:"Keoni dem stay coming.", g:"Keoni DEM(and-folks) STAY come-ing", e:"Keoni and his crew are on their way."},
+      {p:"Aunty dem goin come bumbai.", g:"aunty DEM FUTURE come later", e:"Aunty and them will come by later."},
+      {p:"You seen Nalani dem?", g:"you seen Nalani DEM (↘)", e:"Have you seen Nalani and her folks?"}
+     ]
+    },
+    {id:"p7c", name:"Kine & how much", frame:"li dat / any kine / small kine / choke / planny",
+     rule:"Da kine family an da quantity words: \"li dat\" (like that), \"li dis\" (like this), \"any kine\" (any old way, whatever kind), \"small kine\" (a little bit), \"choke\" (a lot), \"planny\" (plenty).",
+     ex:[
+      {p:"No make li dat.", g:"NOT make like-that", e:"Don't act like that."},
+      {p:"I stay small kine tired.", g:"I STAY small-kind tired", e:"I'm a little bit tired."},
+      {p:"Get choke waves today.", g:"GET(there-is) plenty waves today", e:"There are tons of waves today."}
+     ],
+     note:{kind:"story", title:"Da Story: da renaissance",
+      text:"Bamboo Ridge Press stay publishing Hawaiʻi's own voices since 1978 — Darrell Lum, Eric Chock, Lois-Ann Yamanaka. Lee Tonouchi, \"Da Pidgin Guerrilla,\" writes essays, plays, an poetry entirely in Pidgin. An in 2000, afta twelve years of work by local speakers, came Da Jesus Book — da whole New Testament in Pidgin — proof in print dat da language can carry anything: scripture, poetry, grief, jokes, all of it."}
+    }
+  ]
+},
+{
+  n:8, name:"Talk Story", sub:"putting um togethah", color:"#0E7490", tint:"#DDECEF",
+  intro:"Da flow of real conversation: bumbai, da responses dat keep talk story moving, an da art of sliding along da continuum.",
+  patterns:[
+    {id:"p8a", name:"Bumbai", frame:"Bumbai + [event]  /  [warning], bumbai [consequence]",
+     rule:"\"Bumbai\" (from \"by and by\") does two jobs: plain \"later on\" (\"Bumbai we go eat\"), an \"or else\" — da gentle warning aunties an uncles perfected (\"No forget, bumbai you sorry\").",
+     ex:[
+      {p:"Bumbai we go eat.", g:"later we go eat", e:"Later on, let's go eat."},
+      {p:"No forget da sunscreen, bumbai you burn.", g:"NOT forget the sunscreen, OR-ELSE you burn", e:"Don't forget the sunscreen, or you'll get burned."},
+      {p:"Bumbai you learn.", g:"later you learn", e:"You'll learn — one way or another."}
+     ]
+    },
+    {id:"p8b", name:"Keep da flow", frame:"Shoots / K den / Garans / Rajah dat / Fo real? / yeah?",
+     rule:"Talk story runs on responses. \"Shoots\" (deal / sounds good), \"K den\" (alright then), \"Garans\" (guaranteed), \"Rajah dat\" (copy), \"Ho!\" (wow), \"Fo real?\" (seriously?). An \"yeah?\" at da end of your sentence hands da story to da oddah person.",
+     ex:[
+      {p:"We go grind afta work?", g:"we go eat after work (↘)", e:"Want to grab food after work?"},
+      {p:"Shoots! Pau hana we go.", g:"shoots(deal)! FINISH work we go", e:"Deal! Right after work, let's go."},
+      {p:"Garans. See you, yeah?", g:"guaranteed. see you, yeah?", e:"For sure. See you then, okay?"}
+     ]
+    },
+    {id:"p8c", name:"Da continuum", frame:"deep Pidgin ↔ light Pidgin ↔ local English",
+     rule:"Da same speaker says da same idea at different depths depending on who dey stay talking to. Deep: \"Ho brah, da grinds wen broke da mout, garans!\" Middle: \"Da food stay so ono!\" Lighter: \"The food's really good, yeah?\" Sliding along dis continuum is a skill — linguists call it code-switching, an it's bidialectal fluency, not confusion.",
+     ex:[
+      {p:"Ho brah, da grinds wen broke da mout, garans!", g:"wow bro, the food PAST break the mouth, guaranteed", e:"Man, the food was unbelievably good, I promise you."},
+      {p:"Da food stay so ono!", g:"the food STAY so delicious", e:"The food is so delicious!"},
+      {p:"The food's really good, yeah?", g:"(local-flavored English, tag yeah?)", e:"The food's really good, isn't it?"}
+     ],
+     note:{kind:"story", title:"Da Story: code-switching as identity",
+      text:"Local comedians, aunties at church, judges, professors — plenty of dem slide fluidly between deep Pidgin an standard English, sometimes inside one sentence. Knowing which register fits which moment is social intelligence of a high order. Fo you, da learner: aim fo understand da deep end of da pool, an speak from da shallow end till da language invites you further. Understanding is da door; respect is da key."}
+    }
+  ]
+}
+];
+
+/* ===================== DATA: SENTENCE BUILDER FRAMES ===================== */
+/* Subjects share fields: p (pidgin), g (gloss, defaults to p), e (english),
+   be (is/are/am), cont (contraction), third (3rd person singular) */
+
+const FRAMES = [
+{id:"greet", level:1, name:"Greet um",
+ slots:[
+  {key:"g", label:"Greeting", opts:[
+    {p:"Howzit", g:"how's-it", e:"Hey, how's it going"},
+    {p:"Eh", g:"hey", e:"Hey"},
+    {p:"Aloha", g:"aloha", e:"Hello"},
+    {p:"Ho, howzit", g:"wow, how's-it", e:"Whoa — hey there"}
+  ]},
+  {key:"w", label:"Who", opts:[
+    {p:"braddah", g:"brother", e:"man"},
+    {p:"sistah", g:"sister", e:"sis"},
+    {p:"aunty", g:"aunty", e:"aunty"},
+    {p:"unko", g:"uncle", e:"uncle"},
+    {p:"cuz", g:"cousin", e:"cousin"},
+    {p:"brah", g:"bro", e:"bro"}
+  ]},
+  {key:"t", label:"Add-on", opts:[
+    {p:"", g:"", e:""},
+    {p:"Long time no see.", g:"long time no see", e:"It's been a while."},
+    {p:"How you stay?", g:"how you STAY (↘)", e:"How are you doing?"},
+    {p:"Wea you been?", g:"where you been (↘)", e:"Where have you been?"}
+  ]}
+ ]},
+
+{id:"noneedis", level:2, name:"No need \"is\"",
+ slots:[
+  {key:"n", label:"Thing", opts:[
+    {p:"Da baby", g:"the baby", e:"The baby", be:"is"},
+    {p:"Da waves", g:"the waves", e:"The waves", be:"are"},
+    {p:"Da poke", g:"the poke", e:"The poke", be:"is"},
+    {p:"Da keiki", g:"the kid", e:"The kid", be:"is"},
+    {p:"Da malasadas", g:"the malasadas", e:"The malasadas", be:"are"},
+    {p:"My slippahs", g:"my slippers", e:"My slippers", be:"are"},
+    {p:"Da water", g:"the water", e:"The water", be:"is"}
+  ]},
+  {key:"a", label:"How it stay", opts:[
+    {p:"cute", g:"cute", e:"cute"},
+    {p:"big", g:"big", e:"big"},
+    {p:"ono", g:"delicious", e:"delicious"},
+    {p:"fresh", g:"fresh", e:"fresh"},
+    {p:"cold", g:"cold", e:"cold"},
+    {p:"salty", g:"salty", e:"salty"},
+    {p:"akamai", g:"smart", e:"smart"},
+    {p:"kolohe", g:"mischievous", e:"a little rascal"}
+  ]}
+ ]},
+
+{id:"stay", level:3, name:"Stay",
+ slots:[
+  {key:"s", label:"Who / what", opts:[
+    {p:"I", g:"I", e:"I", be:"am", cont:"I'm"},
+    {p:"You", g:"you", e:"You", be:"are", cont:"You're"},
+    {p:"Da cat", g:"the cat", e:"The cat", be:"is", cont:"The cat is"},
+    {p:"Da keiki", g:"the kid", e:"The kid", be:"is", cont:"The kid is"},
+    {p:"Aunty", g:"aunty", e:"Aunty", be:"is", cont:"Aunty is"},
+    {p:"Da car", g:"the car", e:"The car", be:"is", cont:"The car is"},
+    {p:"We", g:"we", e:"We", be:"are", cont:"We're"}
+  ]},
+  {key:"c", label:"Stay wat?", opts:[
+    {p:"outside", g:"outside", e:"outside", kind:"place"},
+    {p:"at da beach", g:"at the beach", e:"at the beach", kind:"place"},
+    {p:"mauka side", g:"mountain-side", e:"up on the mountain side", kind:"place"},
+    {p:"inside da hale", g:"inside the house", e:"inside the house", kind:"place"},
+    {p:"tired", g:"tired", e:"tired", kind:"state"},
+    {p:"hungry", g:"hungry", e:"hungry", kind:"state"},
+    {p:"huhu", g:"angry", e:"upset", kind:"state"},
+    {p:"happy", g:"happy", e:"happy", kind:"state"},
+    {p:"eating", g:"eat-ing", e:"eating", kind:"act"},
+    {p:"working", g:"work-ing", e:"working", kind:"act"},
+    {p:"surfing", g:"surf-ing", e:"surfing", kind:"act"},
+    {p:"cooking rice", g:"cook-ing rice", e:"cooking rice", kind:"act"}
+  ]}
+ ]},
+
+{id:"time", level:4, name:"Time machine",
+ slots:[
+  {key:"s", label:"Who", opts:[
+    {p:"I", e:"I", cont:"I'm"},
+    {p:"You", e:"You", cont:"You're"},
+    {p:"She", e:"She", cont:"She's", third:true},
+    {p:"He", e:"He", cont:"He's", third:true},
+    {p:"We", e:"We", cont:"We're"},
+    {p:"Uncle", e:"Uncle", cont:"Uncle is", third:true},
+    {p:"Da keiki", g:"the kid", e:"The kid", cont:"The kid is", third:true}
+  ]},
+  {key:"t", label:"When", opts:[
+    {p:"wen", g:"PAST", kind:"past", e:"(past)"},
+    {p:"goin", g:"FUTURE", kind:"fut", e:"(future)"},
+    {p:"pau", g:"FINISH", kind:"fin", e:"(finished)"},
+    {p:"— every day —", g:"(no marker)", kind:"hab", e:"(habit)"}
+  ]},
+  {key:"v", label:"Do wat", opts:[
+    {p:"eat", base:"eat", past:"ate", s:"eats", g:"eat"},
+    {p:"go beach", base:"go to the beach", past:"went to the beach", s:"goes to the beach", g:"go beach"},
+    {p:"surf", base:"surf", past:"surfed", s:"surfs", g:"surf"},
+    {p:"cook rice", base:"cook rice", past:"cooked rice", s:"cooks rice", g:"cook rice"},
+    {p:"work", base:"work", past:"worked", s:"works", g:"work"},
+    {p:"catch da bus", base:"catch the bus", past:"caught the bus", s:"catches the bus", g:"catch the bus"}
+  ]}
+ ]},
+
+{id:"getframe", level:5, name:"Get / Had / Nomo",
+ slots:[
+  {key:"f", label:"Get or not", opts:[
+    {p:"Get", g:"GET(there-is)", kind:"get"},
+    {p:"Had", g:"HAD(there-was)", kind:"had"},
+    {p:"Nomo", g:"NO-MORE", kind:"nomo"}
+  ]},
+  {key:"q", label:"How much", opts:[
+    {p:"", g:"", e:""},
+    {p:"choke", g:"plenty", e:"tons of"},
+    {p:"planny", g:"plenty", e:"plenty of"}
+  ]},
+  {key:"n", label:"Wat", opts:[
+    {p:"people", g:"people", e:"people", be:"are", was:"were", nomoE:"There's nobody"},
+    {p:"fish", g:"fish", e:"fish", be:"are", was:"were", nomoE:"There are no fish"},
+    {p:"kaukau", g:"food", e:"food", be:"is", was:"was", nomoE:"There's no food"},
+    {p:"parking", g:"parking", e:"parking", be:"is", was:"was", nomoE:"There's no parking"},
+    {p:"waves", g:"waves", e:"waves", be:"are", was:"were", nomoE:"There are no waves"},
+    {p:"shade", g:"shade", e:"shade", be:"is", was:"was", nomoE:"There's no shade"}
+  ]},
+  {key:"w", label:"Where / when", opts:[
+    {p:"", g:"", e:""},
+    {p:"at da beach", g:"at the beach", e:"at the beach"},
+    {p:"in town", g:"in town", e:"in town"},
+    {p:"ova dea", g:"over there", e:"over there"},
+    {p:"befo time", g:"before-time", e:"back in the day"},
+    {p:"today", g:"today", e:"today"}
+  ]}
+ ]},
+
+{id:"negframe", level:5, name:"No & Neva",
+ slots:[
+  {key:"s", label:"Who", opts:[
+    {p:"I", e:"I"},
+    {p:"You", e:"You"},
+    {p:"She", e:"She", third:true},
+    {p:"He", e:"He", third:true},
+    {p:"We", e:"We"},
+    {p:"Da keiki", g:"the kid", e:"The kid", third:true}
+  ]},
+  {key:"n", label:"No or neva", opts:[
+    {p:"no", g:"NOT", kind:"no"},
+    {p:"neva", g:"PAST-NOT", kind:"neva"}
+  ]},
+  {key:"v", label:"Do wat", opts:[
+    {p:"go work", base:"go to work", g:"go work"},
+    {p:"eat meat", base:"eat meat", g:"eat meat"},
+    {p:"surf", base:"surf", g:"surf"},
+    {p:"forget", base:"forget", g:"forget"},
+    {p:"like dat kine", base:"like that kind of thing", g:"like that-kind"}
+  ]}
+ ]},
+
+{id:"wantcan", level:6, name:"Like & Can",
+ slots:[
+  {key:"s", label:"Who", opts:[
+    {p:"I", e:"I"},
+    {p:"You", e:"You"},
+    {p:"She", e:"She", third:true},
+    {p:"He", e:"He", third:true},
+    {p:"We", e:"We"}
+  ]},
+  {key:"m", label:"Want / can", opts:[
+    {p:"like", g:"want", kind:"like"},
+    {p:"no like", g:"NOT want", kind:"nolike"},
+    {p:"can", g:"can", kind:"can"},
+    {p:"no can", g:"NOT can", kind:"nocan"}
+  ]},
+  {key:"v", label:"Do wat", opts:[
+    {p:"go beach", g:"go beach", e:"go to the beach"},
+    {p:"come", g:"come", e:"come"},
+    {p:"eat now", g:"eat now", e:"eat right now"},
+    {p:"help", g:"help", e:"help"},
+    {p:"go holoholo", g:"go cruise-around", e:"go cruising around"}
+  ]}
+ ]},
+
+{id:"foframe", level:6, name:"Fo = to",
+ slots:[
+  {key:"a", label:"How it stay", opts:[
+    {p:"Hard", g:"hard", e:"hard"},
+    {p:"Easy", g:"easy", e:"easy"},
+    {p:"Good fun", g:"good fun", e:"really fun"},
+    {p:"No good", g:"NOT good", e:"no good"}
+  ]},
+  {key:"v", label:"Fo do wat", opts:[
+    {p:"park in town", g:"park in town", e:"park in town"},
+    {p:"find da kine", g:"find DA-KINE(the thing)", e:"find the thing"},
+    {p:"surf ova dea", g:"surf over there", e:"surf over there"},
+    {p:"wake up early", g:"wake up early", e:"wake up early"},
+    {p:"catch da bus", g:"catch the bus", e:"catch the bus"}
+  ]}
+ ]},
+
+{id:"demframe", level:7, name:"Dem = & company",
+ slots:[
+  {key:"n", label:"Who", opts:[
+    {p:"Keoni", e:"Keoni"},
+    {p:"Aunty", e:"Aunty"},
+    {p:"Nalani", e:"Nalani"},
+    {p:"Uncle Bobby", e:"Uncle Bobby"}
+  ]},
+  {key:"a", label:"Doing wat", opts:[
+    {p:"stay coming", g:"STAY come-ing", e:"are on their way"},
+    {p:"goin come bumbai", g:"FUTURE come later", e:"will come by later"},
+    {p:"wen go holoholo", g:"PAST go cruise-around", e:"went out cruising"},
+    {p:"stay cooking", g:"STAY cook-ing", e:"are cooking"},
+    {p:"pau eat already", g:"FINISH eat already", e:"already finished eating"}
+  ]}
+ ]},
+
+{id:"bumbaiframe", level:8, name:"Bumbai...",
+ slots:[
+  {key:"w", label:"Da advice", opts:[
+    {p:"No forget da sunscreen", g:"NOT forget the sunscreen", e:"Don't forget the sunscreen"},
+    {p:"Eat your kaukau", g:"eat your food", e:"Eat your food"},
+    {p:"Go sleep early", g:"go sleep early", e:"Go to sleep early"},
+    {p:"Study", g:"study", e:"Study"},
+    {p:"Take da umbrella", g:"take the umbrella", e:"Take the umbrella"}
+  ]},
+  {key:"c", label:"Or else...", opts:[
+    {p:"you burn", g:"you burn", e:"you'll get burned"},
+    {p:"you hungry latah", g:"you hungry later", e:"you'll be hungry later"},
+    {p:"you tired tomorrow", g:"you tired tomorrow", e:"you'll be tired tomorrow"},
+    {p:"you get wet", g:"you get wet", e:"you'll get soaked"},
+    {p:"you no pass da test", g:"you NOT pass the test", e:"you won't pass the test"}
+  ]}
+ ]}
+];
+
+/* Friendly names for mastery display */
+const PAT_NAMES = {};
+LEVELS.forEach(L=>L.patterns.forEach(pt=>{ if(pt.id) PAT_NAMES[pt.id]={name:pt.name||"Da Story", level:L.n}; }));
+FRAMES.forEach(f=>{ PAT_NAMES[f.id]={name:f.name, level:f.level}; });
+
+/* ===================== DATA: VOCABULARY ===================== */
+/* themes: greetings, responses, food, ocean, people, describing, time, everyday
+   origins: Hawaiian, English, Japanese, Okinawan, Portuguese, Cantonese, Filipino, Korean, Blend, Uncertain */
+
+const THEMES = [
+ {id:"greetings", name:"Greetings"},
+ {id:"responses", name:"Responses"},
+ {id:"food", name:"Grinds (food)"},
+ {id:"ocean", name:"Ocean & ʻāina"},
+ {id:"people", name:"People & ʻohana"},
+ {id:"describing", name:"Describing"},
+ {id:"time", name:"Time words"},
+ {id:"everyday", name:"Everyday kine"}
+];
+
+const ORIGINS = {
+ Hawaiian:"#2E7D32", English:"#1864AB", Japanese:"#C2255C", Portuguese:"#077F9E",
+ Korean:"#862E9C", Cantonese:"#B02525", Filipino:"#5F3DC4", Okinawan:"#A61E4D",
+ Uncertain:"#5C6B73", Blend:"#795548"
+};
+
+const VOCAB = [
+// --- greetings ---
+{w:"howzit", m:"hi — how's it going", t:"greetings", o:"English", n:"from \"how is it\""},
+{w:"aloha", m:"hello, goodbye, love", t:"greetings", o:"Hawaiian"},
+{w:"eh", m:"hey (gets attention)", t:"greetings", o:"English"},
+{w:"a hui hou", m:"until we meet again", t:"greetings", o:"Hawaiian", say:"ah hoo-ee ho"},
+{w:"latahz", m:"see you later", t:"greetings", o:"English", n:"from \"laters\""},
+{w:"mahalo", m:"thank you", t:"greetings", o:"Hawaiian", say:"mah hah loh"},
+{w:"tanks ah", m:"thanks, yeah", t:"greetings", o:"English"},
+{w:"malama pono", m:"take care", t:"greetings", o:"Hawaiian", n:"Hawaiian: mālama pono", say:"mah lah mah poh noh"},
+{w:"e komo mai", m:"welcome, come in", t:"greetings", o:"Hawaiian", say:"eh koh moh my"},
+{w:"shaka", m:"da hand sign — thumb an pinky out", t:"greetings", o:"Uncertain", n:"origin stories vary (da Hamana Kalili story is popular but unproven) — honest answer: nobody knows fo sure"},
+// --- responses ---
+{w:"shoots", m:"okay, sounds good, deal", t:"responses", o:"English"},
+{w:"k den", m:"okay then", t:"responses", o:"English"},
+{w:"rajah dat", m:"roger that — got it", t:"responses", o:"English", say:"rah jah dat"},
+{w:"garans", m:"guaranteed, for sure", t:"responses", o:"English", n:"from \"guaranteed\""},
+{w:"ho", m:"wow / whoa", t:"responses", o:"English"},
+{w:"chee hoo", m:"joyful shout — da happy holler", t:"responses", o:"Uncertain", n:"local exclamation of stoke; you going hear um at parties an in da lineup", say:"chee hoo"},
+{w:"no worry", m:"don't worry about it", t:"responses", o:"English"},
+{w:"whatevahs", m:"whatever — all good either way", t:"responses", o:"English"},
+{w:"yeah?", m:"right? (tag question)", t:"responses", o:"English"},
+{w:"ah?", m:"yeah? huh? (tag question)", t:"responses", o:"English"},
+{w:"fo real", m:"really / seriously", t:"responses", o:"English", say:"foh real"},
+{w:"nah nah nah", m:"just joking", t:"responses", o:"English"},
+{w:"winnahz", m:"excellent — a winner", t:"responses", o:"English"},
+{w:"nuff", m:"enough (\"nuff already!\")", t:"responses", o:"English"},
+// --- food ---
+{w:"grinds", m:"food (da good kine)", t:"food", o:"English", n:"also grindz"},
+{w:"grind", m:"to eat (with enthusiasm)", t:"food", o:"English"},
+{w:"ono", m:"delicious", t:"food", o:"Hawaiian", n:"Hawaiian: ʻono", say:"oh-no"},
+{w:"onolicious", m:"extra delicious", t:"food", o:"Blend", n:"Hawaiian ʻono + English -licious", say:"oh-no-licious"},
+{w:"broke da mout", m:"so good it broke da mouth", t:"food", o:"English", say:"broke dah mout"},
+{w:"kaukau", m:"food; to eat", t:"food", o:"Cantonese", n:"most sources: from China-trade pidgin \"chowchow\" — an old word from da plantation days", say:"cow cow"},
+{w:"pupu", m:"appetizer, snack with drinks", t:"food", o:"Hawaiian", n:"Hawaiian: pūpū (also means shell)", say:"poo poo"},
+{w:"musubi", m:"rice ball — spam musubi is da icon", t:"food", o:"Japanese", say:"moo soo bee"},
+{w:"manapua", m:"steamed pork bun", t:"food", o:"Hawaiian", n:"from mea ʻono puaʻa, \"delicious pork thing\" — da local name fo char siu bao", say:"mah nah poo ah"},
+{w:"malasada", m:"Portuguese fried doughnut, no hole", t:"food", o:"Portuguese", say:"mah lah sah dah"},
+{w:"pao doce", m:"Portuguese sweet bread", t:"food", o:"Portuguese", n:"Portuguese: pão doce", say:"pow doh-seh"},
+{w:"saimin", m:"Hawaiʻi's own noodle soup", t:"food", o:"Cantonese", n:"likely from sai mīn, \"thin noodle\" — but da dish itself is a Hawaiʻi invention", say:"sigh min"},
+{w:"loco moco", m:"rice, hamburger patty, egg, gravy", t:"food", o:"Uncertain", n:"invented in Hilo, 1949; da name's exact origin story varies by who stay telling um", say:"loh koh moh koh"},
+{w:"shave ice", m:"da ice, shaved fine like snow", t:"food", o:"English", n:"no \"d\" — shave ice. (Hilo side get \"ice shave\"!)"},
+{w:"plate lunch", m:"two scoop rice, mac salad, one main", t:"food", o:"English"},
+{w:"poke", m:"seasoned cubed raw fish", t:"food", o:"Hawaiian", n:"Hawaiian poke, \"to slice\"", say:"poh keh"},
+{w:"poi", m:"pounded kalo (taro)", t:"food", o:"Hawaiian"},
+{w:"kalo", m:"taro", t:"food", o:"Hawaiian", say:"kah loh"},
+{w:"laulau", m:"meat steamed in lūʻau leaf", t:"food", o:"Hawaiian", say:"lau lau"},
+{w:"kalua pig", m:"smoky pit-roasted shredded pork", t:"food", o:"Hawaiian", n:"Hawaiian: kālua, \"pit-roast\"", say:"kah loo ah pig"},
+{w:"luau", m:"feast, party", t:"food", o:"Hawaiian", n:"Hawaiian: lūʻau", say:"loo ow"},
+{w:"haupia", m:"coconut pudding", t:"food", o:"Hawaiian", say:"how pee ah"},
+{w:"kulolo", m:"chewy taro-coconut sweet", t:"food", o:"Hawaiian", n:"Hawaiian: kūlolo", say:"koo loh loh"},
+{w:"li hing mui", m:"salty-sweet dried plum", t:"food", o:"Cantonese", say:"lee hing moo-ee"},
+{w:"crack seed", m:"preserved-fruit snack (whole store kine)", t:"food", o:"English", n:"da shops carry a Chinese preserved-fruit tradition"},
+{w:"char siu", m:"sweet red BBQ pork", t:"food", o:"Cantonese", say:"char see-oo"},
+{w:"jook", m:"rice porridge", t:"food", o:"Cantonese", say:"joke"},
+{w:"gau", m:"chewy new-year rice cake", t:"food", o:"Cantonese", say:"gow"},
+{w:"bento", m:"box lunch", t:"food", o:"Japanese"},
+{w:"mochi", m:"sticky rice cake", t:"food", o:"Japanese", say:"moh chee"},
+{w:"shoyu", m:"soy sauce", t:"food", o:"Japanese", say:"show you"},
+{w:"katsu", m:"fried cutlet (chicken katsu!)", t:"food", o:"Japanese", say:"kaht soo"},
+{w:"furikake", m:"rice seasoning flakes", t:"food", o:"Japanese", say:"foo ree kah keh"},
+{w:"andagi", m:"Okinawan doughnut", t:"food", o:"Okinawan", n:"from sata andagi", say:"ahn dah gee"},
+{w:"adobo", m:"vinegar-garlic braise", t:"food", o:"Filipino", say:"ah doh boh"},
+{w:"pancit", m:"Filipino noodles", t:"food", o:"Filipino", say:"pahn sit"},
+{w:"lumpia", m:"Filipino spring roll", t:"food", o:"Filipino", say:"loom pee ah"},
+{w:"kalbi", m:"Korean grilled short ribs", t:"food", o:"Korean", say:"kahl bee"},
+{w:"kim chee", m:"spicy pickled cabbage", t:"food", o:"Korean"},
+{w:"meat jun", m:"egg-battered teri beef — Hawaiʻi-Korean classic", t:"food", o:"Korean"},
+{w:"ahi", m:"yellowfin tuna", t:"food", o:"Hawaiian", say:"ah hee"},
+{w:"ulua", m:"big jack fish — da shore fisherman's prize", t:"food", o:"Hawaiian", say:"oo loo ah"},
+{w:"tako", m:"octopus", t:"food", o:"Japanese", n:"Hawaiian word is heʻe — both get used", say:"tah koh"},
+{w:"opihi", m:"limpet — prized pupu, picked off da rocks", t:"food", o:"Hawaiian", n:"Hawaiian: ʻopihi", say:"oh pee hee"},
+{w:"kanak attack", m:"da deep sleepiness afta one big meal", t:"food", o:"Blend", n:"Hawaiian kanaka (person) + English — playful local humor", say:"kah nak attack"},
+{w:"kau kau tin", m:"plantation lunch pail", t:"food", o:"Blend", n:"a piece of plantation history you can hold", say:"cow cow tin"},
+// --- ocean & ʻāina ---
+{w:"makai", m:"toward da ocean", t:"ocean", o:"Hawaiian", say:"mah kai"},
+{w:"mauka", m:"toward da mountains", t:"ocean", o:"Hawaiian", say:"mow kah"},
+{w:"aina", m:"land — da land", t:"ocean", o:"Hawaiian", n:"Hawaiian: ʻāina", say:"eye nah"},
+{w:"kai", m:"sea", t:"ocean", o:"Hawaiian", say:"kai"},
+{w:"moana", m:"open ocean", t:"ocean", o:"Hawaiian", say:"moh ah nah"},
+{w:"honu", m:"green sea turtle", t:"ocean", o:"Hawaiian", say:"hoh noo"},
+{w:"wana", m:"spiky sea urchin — watch your feet", t:"ocean", o:"Hawaiian", say:"vah nah"},
+{w:"limu", m:"seaweed", t:"ocean", o:"Hawaiian", say:"lee moo"},
+{w:"pali", m:"cliff", t:"ocean", o:"Hawaiian", say:"pah lee"},
+{w:"puka", m:"hole", t:"ocean", o:"Hawaiian", n:"puka shell get one natural hole", say:"poo kah"},
+{w:"kapu", m:"sacred, forbidden — keep out", t:"ocean", o:"Hawaiian", n:"on one sign, it means respect da place fo real", say:"kah poo"},
+{w:"malama", m:"to care for, protect", t:"ocean", o:"Hawaiian", n:"Hawaiian: mālama — \"mālama ʻāina,\" care fo da land", say:"mah lah mah"},
+{w:"kokua", m:"help, pitch in", t:"ocean", o:"Hawaiian", n:"Hawaiian: kōkua — \"please kokua\" on signs = please do your part", say:"koh koo ah"},
+{w:"holoholo", m:"cruise around fo fun, no destination", t:"ocean", o:"Hawaiian", say:"holo holo"},
+{w:"hele", m:"go — \"we go hele\" = let's head out", t:"ocean", o:"Hawaiian", say:"heh leh"},
+{w:"wikiwiki", m:"quick, fast", t:"ocean", o:"Hawaiian", say:"wiki wiki"},
+{w:"mana", m:"spiritual power", t:"ocean", o:"Hawaiian", say:"mah nah"},
+{w:"pono", m:"right, proper, in balance", t:"ocean", o:"Hawaiian", say:"poh noh"},
+{w:"menehune", m:"legendary small folk of da islands", t:"ocean", o:"Hawaiian", say:"meh neh hoo neh"},
+{w:"shorebreak", m:"waves breaking right on da sand", t:"ocean", o:"English"},
+{w:"opala", m:"trash, rubbish", t:"ocean", o:"Hawaiian", n:"Hawaiian: ʻōpala — no leave um on da beach", say:"oh pah lah"},
+// --- people & ʻohana ---
+{w:"ohana", m:"family — including da hanai kine", t:"people", o:"Hawaiian", n:"Hawaiian: ʻohana", say:"oh hah nah"},
+{w:"braddah / brah", m:"brother — any local guy", t:"people", o:"English", say:"bruddah"},
+{w:"sistah", m:"sister", t:"people", o:"English"},
+{w:"aunty", m:"respectful title fo any older woman", t:"people", o:"English", n:"blood relation optional — respect is not"},
+{w:"unko", m:"uncle — respect title fo any older man", t:"people", o:"English"},
+{w:"tutu", m:"grandma (or grandpa)", t:"people", o:"Hawaiian", n:"Hawaiian: tūtū", say:"too too"},
+{w:"kupuna", m:"elder", t:"people", o:"Hawaiian", n:"Hawaiian: kupuna, plural kūpuna", say:"koo poo nah"},
+{w:"keiki", m:"child, kids", t:"people", o:"Hawaiian", say:"kay kee"},
+{w:"wahine", m:"woman", t:"people", o:"Hawaiian", n:"on da restroom door: wahine = women", say:"wah hee neh"},
+{w:"kane", m:"man", t:"people", o:"Hawaiian", n:"Hawaiian: kāne — da odda restroom door", say:"kah neh"},
+{w:"hapa", m:"of mixed heritage", t:"people", o:"Hawaiian", n:"Hawaiian fo \"half, portion\"", say:"hah pah"},
+{w:"haole", m:"white person; foreigner", t:"people", o:"Hawaiian", flag:"carries weight", n:"can be plain description or pointed — tone an context decide. Listen long before you touch dis one.", say:"how leh"},
+{w:"kamaaina", m:"local resident, longtime islander", t:"people", o:"Hawaiian", n:"Hawaiian: kamaʻāina, \"child of the land\" — also da discount", say:"kah mah eye nah"},
+{w:"malihini", m:"newcomer, visitor", t:"people", o:"Hawaiian", n:"if you stay reading dis app, probably you", say:"mah lee hee nee"},
+{w:"moke", m:"tough local guy", t:"people", o:"Uncertain", flag:"in-group", n:"teasing inside da group, insult from outside um. Fo newcomers: understand, no use."},
+{w:"tita", m:"tough local woman", t:"people", o:"English", flag:"in-group", n:"from \"sister\" — same rules as moke", say:"tit-tah"},
+{w:"kolohe", m:"rascal, mischievous", t:"people", o:"Hawaiian", say:"koh loh heh"},
+{w:"manong", m:"respectful title fo an older Filipino man", t:"people", o:"Filipino", n:"Ilocano — plantation-days respect, still alive", say:"mah nong"},
+{w:"pake", m:"Chinese (person or heritage)", t:"people", o:"Hawaiian", flag:"context", n:"Hawaiian: Pākē. Everyday heritage label among locals; can be pointed if aimed. Context rules.", say:"pah keh"},
+{w:"cuz", m:"cousin — friend, whether or not related", t:"people", o:"English"},
+{w:"hanai", m:"informally adopted, raised as family", t:"people", o:"Hawaiian", n:"Hawaiian: hānai", say:"hah nye"},
+{w:"hapai", m:"pregnant; to carry", t:"people", o:"Hawaiian", n:"Hawaiian: hāpai", say:"hah pie"},
+{w:"poi dog", m:"mixed-breed dog — said wit affection", t:"people", o:"Blend", n:"Hawaiian poi + English dog"},
+// --- describing ---
+{w:"da kine", m:"da whatchamacallit — whatever we both know", t:"describing", o:"English", n:"from \"the kind\" — da most famous word in da language", say:"dah kine"},
+{w:"choke", m:"a lot, tons", t:"describing", o:"Uncertain", n:"probably English, but da stories vary — nobody get da receipt"},
+{w:"planny", m:"plenty, lots", t:"describing", o:"English"},
+{w:"small kine", m:"a little bit", t:"describing", o:"English", say:"small kine"},
+{w:"any kine", m:"any old way; whatever kind", t:"describing", o:"English", n:"\"he talk any kine\" = he says whatevahs"},
+{w:"li dat", m:"like that", t:"describing", o:"English", say:"lee dat"},
+{w:"li dis", m:"like this", t:"describing", o:"English", say:"lee dis"},
+{w:"hamajang", m:"all messed up, crooked", t:"describing", o:"Uncertain", n:"origin unknown — a true local mystery word", say:"hah mah jang"},
+{w:"kapakahi", m:"lopsided, crooked, off-kilter", t:"describing", o:"Hawaiian", say:"kah pah kah hee"},
+{w:"pilau", m:"dirty, rotten, foul", t:"describing", o:"Hawaiian", say:"pee lau"},
+{w:"hauna", m:"stinky", t:"describing", o:"Hawaiian", say:"how nah"},
+{w:"pupule", m:"crazy, wild", t:"describing", o:"Hawaiian", say:"poo poo leh"},
+{w:"lolo", m:"goofy, dumb", t:"describing", o:"Hawaiian", flag:"teasing", n:"Hawaiian: lōlō. Friendly teasing between friends; not so friendly at strangers.", say:"loh loh"},
+{w:"akamai", m:"smart, clever", t:"describing", o:"Hawaiian", say:"ah kah my"},
+{w:"junk", m:"lousy, bad — \"da movie was junk\"", t:"describing", o:"English"},
+{w:"chicken skin", m:"goosebumps", t:"describing", o:"English", n:"same image as Japanese torihada — plantation neighbors share ideas"},
+{w:"shame", m:"embarrassed, shy — \"no shame!\" = don't be shy", t:"describing", o:"English"},
+{w:"high maka maka", m:"stuck-up, snooty", t:"describing", o:"Blend", n:"Hawaiian maka (eyes) + English — nose in da air", say:"high mah kah mah kah"},
+{w:"pilikia", m:"trouble", t:"describing", o:"Hawaiian", say:"pee lee kee ah"},
+{w:"huhu", m:"angry, upset", t:"describing", o:"Hawaiian", n:"Hawaiian: huhū", say:"hoo hoo"},
+{w:"make", m:"dead", t:"describing", o:"Hawaiian", n:"say MAH-keh — \"make die dead\" is da playful triple", say:"mah keh"},
+{w:"make ass", m:"embarrass yourself in public", t:"describing", o:"English", flag:"casual/crude", n:"everyday casual talk, but not fo formal company"},
+{w:"like beef", m:"looking fo a fight", t:"describing", o:"English", flag:"fighting words", n:"recognize um an walk away — dis one is a question you no answer"},
+{w:"false crack", m:"sucker punch", t:"describing", o:"English", flag:"rough talk"},
+{w:"cockaroach", m:"to sneak off wit, swipe", t:"describing", o:"English", n:"\"somebody wen cockaroach my slippahs!\"", say:"cock-a-roach"},
+{w:"chance um", m:"go for it, risk it", t:"describing", o:"English", say:"chance um"},
+{w:"geev um", m:"give it your all — full send", t:"describing", o:"English", say:"geev um"},
+{w:"stink eye", m:"dirty look", t:"describing", o:"English"},
+{w:"talk stink", m:"badmouth somebody", t:"describing", o:"English"},
+{w:"hana hou", m:"do it again! encore!", t:"describing", o:"Hawaiian", say:"hah nah ho"},
+// --- time words ---
+{w:"bumbai", m:"later on; or else", t:"time", o:"English", n:"from \"by and by\"", say:"bum bye"},
+{w:"pau", m:"finished, done", t:"time", o:"Hawaiian", say:"pow"},
+{w:"pau hana", m:"afta work — quitting time", t:"time", o:"Hawaiian", n:"hana = work; da sweetest phrase in da language", say:"pow hah nah"},
+{w:"befo time", m:"back in da old days", t:"time", o:"English", say:"befoh time"},
+{w:"nowdays", m:"these days", t:"time", o:"English"},
+{w:"alla time", m:"always, constantly", t:"time", o:"English"},
+{w:"da odda day", m:"the other day", t:"time", o:"English", say:"dah oddah day"},
+{w:"try wait", m:"hold on please", t:"time", o:"English"},
+{w:"latah", m:"later", t:"time", o:"English"},
+// --- everyday ---
+{w:"slippahs", m:"flip-flops", t:"everyday", o:"English", n:"from \"slippers\" — da official footwear"},
+{w:"rubbah slippahs", m:"da classic rubber kine", t:"everyday", o:"English", say:"rubbah slippahz"},
+{w:"zori", m:"flip-flops (older-generation word)", t:"everyday", o:"Japanese", n:"Japanese: zōri", say:"zoh ree"},
+{w:"tabis", m:"reef-walking booties", t:"everyday", o:"Japanese", n:"from tabi, split-toe socks", say:"tah bees"},
+{w:"hemo", m:"take off, remove — \"hemo your slippahs\"", t:"everyday", o:"Hawaiian", say:"heh moh"},
+{w:"bocha", m:"bath, wash up — \"go bocha!\"", t:"everyday", o:"Japanese", n:"from Japanese baby-talk fo splashing", say:"boh chah"},
+{w:"benjo", m:"bathroom (plantation-days word)", t:"everyday", o:"Japanese", say:"ben joh"},
+{w:"shishi", m:"pee (da kid word)", t:"everyday", o:"Japanese", n:"most sources point to Japanese shīshī", say:"shee shee"},
+{w:"hanabata", m:"nose gunk; \"hanabata days\" = small-kid time", t:"everyday", o:"Blend", n:"Japanese hana (nose) + English butter — da best etymology in da language", say:"hah nah bah tah"},
+{w:"obake", m:"ghost", t:"everyday", o:"Japanese", say:"oh bah keh"},
+{w:"talk story", m:"hang out an chat, share stories", t:"everyday", o:"English", n:"da thing dis app stay named afta"},
+{w:"kanikapila", m:"backyard jam session", t:"everyday", o:"Hawaiian", n:"from kani ka pila, \"play da music\"", say:"kah nee kah pee lah"},
+{w:"ukulele", m:"da uke", t:"everyday", o:"Hawaiian", n:"Hawaiian: ʻukulele, \"jumping flea\"", say:"oo koo leh leh"},
+{w:"lei", m:"flower garland", t:"everyday", o:"Hawaiian", say:"lay"},
+{w:"hula", m:"Hawaiian dance — an art, not a show", t:"everyday", o:"Hawaiian", say:"hoo lah"},
+{w:"mele", m:"song", t:"everyday", o:"Hawaiian", say:"meh leh"},
+{w:"imua", m:"forward! press on!", t:"everyday", o:"Hawaiian", say:"ee moo ah"},
+{w:"hui", m:"group, club; also \"Hui!\" — da yoo-hoo call", t:"everyday", o:"Hawaiian", say:"hoo ee"},
+{w:"kuleana", m:"responsibility — your part fo carry", t:"everyday", o:"Hawaiian", say:"koo leh ah nah"},
+{w:"holo holo shirt", m:"aloha-shirt casual", t:"everyday", o:"Blend", say:"holo holo shirt"}
+];
+
+/* ===================== DATA: REAL KINE ===================== */
+
+const REALKINE = [
+{sec:"Shirts, stickers & signs", items:[
+ {p:"If can, can. If no can, no can.", n:"A whole philosophy in ten small words: if it works out, great; if not, no stress. You going see dis on t-shirts everywhere — and hear um fo real."},
+ {p:"Eddie Would Go", n:"Fo Eddie Aikau — Waimea Bay's first lifeguard (500+ rescues, never lost one), lost at sea in 1978 paddling fo help afta da voyaging canoe Hōkūleʻa capsized. Da sticker means: show up wit courage."},
+ {p:"Live Aloha", n:"Bumper-sticker classic: aloha as something you do, not just say."},
+ {p:"KAPU — No Trespassing", n:"Kapu = sacred, off-limits. When da sign says kapu, da land stay speaking Hawaiian — respect um fo real."},
+ {p:"Please Kokua: No Leave Opala", n:"Kokua (kōkua) = help, do your part; opala (ʻōpala) = trash. Signs like dis ask fo community, not jus compliance."},
+ {p:"Pau Hana Specials 3–6", n:"Afta-work happy hour. Pau = done, hana = work. Da two best words fo read on one bar window."}
+]},
+{sec:"Reading da menu", items:[
+ {p:"Loco Moco", n:"Rice, hamburger patty, fried egg, brown gravy. Born in Hilo, 1949, fo hungry teenagers wit small money. A monument of local food."},
+ {p:"Plate lunch — two scoop rice, mac salad, choice of protein", n:"Plantation lunch heritage on one paper plate: every culture's food, one table. Da mac salad is not optional."},
+ {p:"Ono Grinds", n:"Delicious food. If da hand-painted sign says um, believe da sign."},
+ {p:"Broke Da Mout Malasadas", n:"Portuguese doughnuts, no hole, rolled in sugar — so good dey broke da mouth. Grammar note: dat's \"wen broke\" territory — past tense of deliciousness."},
+ {p:"Shave Ice", n:"No \"d\" — da ice stay shaved fine like snow, but da name is shave ice. (Hilo side, dey say \"ice shave.\" Both correct — variation is normal.)"},
+ {p:"Saimin", n:"Hawaiʻi's own noodle soup — Chinese-style noodles, Japanese-style broth, plantation invention. So local dat McDonald's in Hawaiʻi carries um."}
+]},
+{sec:"Gettin directions", items:[
+ {p:"Go mauka on King Street, den turn makai afta da light.", n:"Mountains an ocean are da compass: mauka = toward da mountains, makai = toward da sea. Works on every island, no GPS needed."},
+ {p:"Ewa side... Diamond Head side...", n:"Oʻahu's odda compass axis: toward ʻEwa town, or toward Diamond Head (Lēʻahi). Locals navigate by landmarks, not cardinal directions."},
+ {p:"Ova dea, by da old crack seed store. You know da one.", n:"Landmark navigation, advanced level: da landmark closed twenty years ago. Everybody still knows wea um was."}
+]},
+{sec:"Aunty & Uncle kine talk", items:[
+ {p:"You eat already?", n:"Care, shaped like a question. Da correct answer is fo eat. Note da grammar: plain verb + \"already\" — no need extra marking."},
+ {p:"Come, come — get plenny.", n:"Hospitality, existential-get edition: \"get plenny\" = there's plenty. Resistance is futile an also rude."},
+ {p:"Hemo your slippahs.", n:"Take em off at da door. Always. Hemo (Hawaiian) = remove. Da pile of slippahs outside da party tells you how good da party stay."},
+ {p:"Try come.", n:"Please come here. Remember: try = politeness, not attempting."},
+ {p:"No make li dat.", n:"Quit acting like dat. Da all-purpose behavioral correction, effective on keiki of all ages including adults."},
+ {p:"Bumbai you learn.", n:"Patient wisdom wit a small warning inside. You will hear dis right before life teaches you da lesson."},
+ {p:"Chance um! Geev um!", n:"Go for it! Full effort! Da two-word pep talk, good fo waves, job interviews, an last-minute karaoke."}
+]}
+];
+
+const RESOURCES = [
+ {b:"Pidgin Grammar: An Introduction to the Creole Language of Hawaiʻi — Kent Sakoda & Jeff Siegel", n:"Da reference book behind dis app: da grammar, described wit respect an rigor."},
+ {b:"Pidgin to Da Max (1981)", n:"Da local-made humor dictionary — a beloved time capsule, laughing wit, not at."},
+ {b:"Da Jesus Book (2000)", n:"Da New Testament in Pidgin — twelve years of work by local speakers. Da language at full power."},
+ {b:"Bamboo Ridge Press", n:"Hawaiʻi's literary journal since 1978 — Darrell Lum, Eric Chock, Lois-Ann Yamanaka, an planny more."},
+ {b:"Lee Tonouchi — \"Da Pidgin Guerrilla\"", n:"Essays, plays, poetry, even one dictionary — all in Pidgin, all making da case dat Pidgin can carry anything."},
+ {b:"Local comedy & radio", n:"Rap Reiplinger, Andy Bumatai, Frank De Lima, Augie T — plus local stations an YouTube. No quotes hea: go listen to da real thing."},
+ {b:"Charlene Sato Center for Pidgin, Creole and Dialect Studies (UH Mānoa)", n:"Da scholarly home of Pidgin studies, named fo da linguist who defended da language when it counted."}
+];
+
+/* ===================== DATA: CONTRAST TRAINER ===================== */
+
+const CONTRASTS = [
+{id:"c_neva", level:5, name:"Da neva trap", icon:"⚠️",
+ blurb:"Neva means \"didn't\" — past tense negative. It's da number-one false friend fo English ears.",
+ items:[
+  {play:"I neva go work yesterday.", q:"Wat dey said?", ch:["I didn't go to work yesterday","I never go to work, as a rule","I'm not going to work tomorrow"], a:0,
+   why:"Neva = didn't. Past negative, one time. Da \"yesterday\" seals um."},
+  {play:"She neva call me back.", q:"Wat dey said?", ch:["She didn't call me back","She never calls anyone back","She won't call back"], a:0,
+   why:"Same rule: neva marks past negative — \"didn't call.\""},
+  {play:"I no eat meat.", q:"Wat dey said?", ch:["I don't eat meat, in general","I didn't eat meat yesterday","I won't eat this meat"], a:0,
+   why:"Fo standing habits, Pidgin uses no, not neva. No = don't; neva = didn't."}
+ ]},
+{id:"c_stay", level:3, name:"Three jobs of stay", icon:"🎯",
+ blurb:"Stay marks where, how (right now), or wat stay happening. Train yourself fo catch which job it stay doing.",
+ items:[
+  {play:"Da keiki stay at da park.", q:"Which job is stay doing?", ch:["Where somebody is (location)","How somebody is right now (state)","What somebody is doing (action now)"], a:0,
+   why:"Stay + place = location."},
+  {play:"Da keiki stay tired.", q:"Which job is stay doing?", ch:["Where somebody is (location)","How somebody is right now (state)","What somebody is doing (action now)"], a:1,
+   why:"Stay + feeling = temporary state, right now."},
+  {play:"Da keiki stay playing.", q:"Which job is stay doing?", ch:["Where somebody is (location)","How somebody is right now (state)","What somebody is doing (action now)"], a:2,
+   why:"Stay + verb-ing = action in progress."},
+  {play:"I stay huhu wit you.", q:"Which job is stay doing?", ch:["Where somebody is (location)","How somebody is right now (state)","What somebody is doing (action now)"], a:1,
+   why:"Huhu = angry — a state. Stay says it's how things stand right now."}
+ ]},
+{id:"c_gethad", level:5, name:"Get vs Had", icon:"🏪",
+ blurb:"Get = it exists now. Had = it existed befo. One small word, one big time difference.",
+ items:[
+  {play:"Get one poke shop in town.", q:"Is da shop dea now?", ch:["Yes — it's there now","No — it used to be there","Not yet — it's opening soon"], a:0,
+   why:"Get = present existential: there is."},
+  {play:"Had one poke shop in town.", q:"Is da shop dea now?", ch:["Yes — it's there now","No — it used to be there","Not yet — it's opening soon"], a:1,
+   why:"Had = past existential: there used to be."},
+  {play:"Had choke fish hea befo time.", q:"Wat dey said?", ch:["There used to be tons of fish here","There are tons of fish here now","There will be tons of fish here"], a:0,
+   why:"Had + befo time = how things was, back in da day."}
+ ]},
+{id:"c_try", level:6, name:"Try = please", icon:"🙏",
+ blurb:"Try softens a request into politeness. Nobody stay attempting anything.",
+ items:[
+  {play:"Try pass da shoyu.", q:"Wat dey mean?", ch:["Please pass the shoyu","Attempt to pass the shoyu","Taste-test the shoyu"], a:0,
+   why:"Try + verb = one polite ask. Da politeness particle of da islands."},
+  {play:"Try wait.", q:"Wat dey mean?", ch:["Hold on a second, please","Make an attempt at waiting","See whether waiting works"], a:0,
+   why:"\"Try wait\" = please hold on. Pure politeness."},
+  {play:"Try come.", q:"Wat dey mean?", ch:["Please come here","Attempt the journey","Come only if you can manage it"], a:0,
+   why:"Same pattern — a gentle summons, aunty-approved."}
+ ]},
+{id:"c_fall", level:1, name:"Da falling question", icon:"↘️",
+ blurb:"Pidgin yes/no questions FALL in pitch at da end, where mainland English rises. Dis drill plants da rule in your head, so when you hear um out in da world, you catch um.",
+ items:[
+  {play:"You pau?", q:"Said wit da pitch falling at da end — wat is it?", ch:["A question: \"Are you done?\"","A statement: \"You are done.\"","A command: \"Finish up!\""], a:0,
+   why:"Falling pitch + context = question. Dis trips up mainland ears fo years — now you know."},
+  {play:"You like go?", q:"Falling pitch again — wat is it?", ch:["A question: \"Do you want to go?\"","An order: \"Go!\"","An observation: \"You want to go.\""], a:0,
+   why:"Fall at da end, still one hundred percent a question."},
+  {play:"He stay home?", q:"In Pidgin, da pitch on dis question goes...", ch:["Down at da end","Up at da end","Flat — no change"], a:0,
+   why:"Down. Every yes/no question. Once you hear um from real speakers, you no can un-hear um."}
+ ]}
+];
+
+/* ===================== APP LOGIC ===================== */
+
+CONTRASTS.forEach(c=>{ PAT_NAMES[c.id]={name:c.name, level:c.level}; });
+PAT_NAMES["vocabquiz"]={name:"Word quiz", level:0};
+
+const $=s=>document.querySelector(s);
+const REPS_TO_UNLOCK=12;
+const LS_KEY="talkStoryV1";
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function rnd(n){return Math.floor(Math.random()*n);}
+function pick(arr){return arr[rnd(arr.length)];}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function today(){return new Date().toLocaleDateString("en-CA");}
+
+/* ---- state ---- */
+function defaultState(){
+  return {sel:1,reps:{},unlocked:{},streak:0,lastDay:"",todayCount:0,total:0,
+          pat:{},vocab:{},learnMode:"patterns",practiceMode:"say",listenMode:"comp",
+          compKind:"words",wordTheme:"all"};
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+let state=loadState();
+if(state.lastDay && state.lastDay!==today()){
+  const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
+  if(state.lastDay!==y){ state.streak=0; }
+  state.todayCount=0; saveState();
+}
+
+const ui={tab:"learn", bFrame:{}, bPicks:{},
+  say:null, sayRevealed:false,
+  build:null, buildChosen:[], buildDone:null,
+  lq:null, lAnswered:-1,
+  cset:"c_neva", cIdx:{}, cAnswered:-1};
+
+function isUnlocked(n){ return n===1 || !!state.unlocked[n] || (state.reps[n-1]||0)>=REPS_TO_UNLOCK; }
+function unlockedLevels(){ return LEVELS.filter(L=>isUnlocked(L.n)).map(L=>L.n); }
+function levelOf(n){ return LEVELS.find(L=>L.n===n); }
+
+const GOOD_TOASTS=["Shoots! 🤙","Rajah dat! 🤙","Garans! ✓","Winnahz! 🌺","Cherreh! 🤙"];
+const MISS_TOASTS=["Ho, almost!","No worry — try again","Bumbai you get um","Small kine off — keep going"];
+let toastTimer=null;
+function toast(msg, cls){
+  const t=$("#toast");
+  t.textContent=msg;
+  t.className=cls||"";
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),1700);
+}
+
+function recordResult(level, patId, ok){
+  state.total++;
+  const t=today();
+  if(state.lastDay!==t){
+    const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
+    state.streak=(state.lastDay===y)?state.streak+1:1;
+    state.lastDay=t; state.todayCount=0;
+  }
+  state.todayCount++;
+  if(patId){
+    const p=state.pat[patId]||{ok:0,tries:0};
+    p.tries++; if(ok)p.ok++;
+    state.pat[patId]=p;
+  }
+  if(ok && level){
+    const before=unlockedLevels().length;
+    state.reps[level]=(state.reps[level]||0)+1;
+    const after=unlockedLevels().length;
+    if(after>before){
+      const newL=LEVELS.find(L=>isUnlocked(L.n)&&L.n===Math.max(...unlockedLevels()));
+      saveState();
+      setTimeout(()=>toast("Ho! Level "+newL.n+" — "+newL.name+" — stay open! 🎉","good"),350);
+    }
+  }
+  saveState();
+}
+
+/* ---- tabs ---- */
+document.querySelectorAll(".tabbar button").forEach(b=>{
+  b.addEventListener("click",()=>switchTab(b.dataset.tab));
+});
+function switchTab(tab){
+  ui.tab=tab;
+  document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current", b.dataset.tab===tab?"true":"false"));
+  ["learn","practice","listen","real","progress"].forEach(v=>{
+    $("#view-"+v).hidden=(v!==tab);
+  });
+  render();
+  window.scrollTo(0,0);
+}
+function render(){
+  if(ui.tab==="learn")renderLearn();
+  else if(ui.tab==="practice")renderPractice();
+  else if(ui.tab==="listen")renderListen();
+  else if(ui.tab==="real")renderReal();
+  else renderProgress();
+}
+
+/* ===================== LEARN ===================== */
+
+function aboutBox(){
+  return `<details class="aboutbox"><summary>🌺 About dis language (read me first)</summary><div class="inner">
+  <p><b>Pidgin is a language.</b> Linguists call um Hawaiʻi Creole (ISO 639-3: <i>hwc</i>) — an English-lexified creole, meaning most of its words trace back to English even though it stay a language of its own, not a dialect of English. A full, rule-governed language wit its own grammar, sound system, an vocabulary, spoken natively by hundreds of thousands of people, an recognized by da U.S. Census Bureau since 2015. Not slang. Not broken English. Not lazy anything.</p>
+  <p><b>Pidgin ≠ Hawaiian.</b> Dey stay two different languages. ʻŌlelo Hawaiʻi is a Polynesian language; Pidgin is an English-lexified creole born on da plantations. Pidgin carries plenny Hawaiian words (pau, keiki, ono, kokua) — in Hawaiian spelling dey get da ʻokina an kahakō (ʻono, kōkua); in everyday Pidgin writing dey usually appear without. Dis app shows both.</p>
+  <p><b>About da spelling.</b> Pidgin get no single official spelling. Dis app uses one consistent, widely recognizable style — <i>da, wen, fo, braddah, da kine</i> — da kine spelling you see in Sakoda &amp; Siegel's <i>Pidgin Grammar</i> an <i>Da Jesus Book</i>. Odda writers spell um different. Dat's normal fo a living language, not sloppiness.</p>
+  <p><b>About da sound.</b> Dis app get no audio, on purpose — robot voices mangle Pidgin an teach da wrong sound. Instead you get rough sound-spellings in writing (pau → “pow”) an da sound system taught as rules. Fo da real sound — da rhythm, da full vowels, da falling questions — listen to real speakers: local radio, comedy, YouTube, aunties an uncles.</p>
+  </div></details>`;
+}
+
+function frameFor(level){
+  const frames=FRAMES.filter(f=>f.level===level);
+  const idx=Math.min(ui.bFrame[level]||0, frames.length-1);
+  return {frames, frame:frames[idx], idx};
+}
+function picksFor(frame){
+  if(!ui.bPicks[frame.id]){
+    const p={};
+    frame.slots.forEach(s=>p[s.key]=0);
+    ui.bPicks[frame.id]=p;
+  }
+  return ui.bPicks[frame.id];
+}
+function opt(frame,picks,key){
+  const slot=frame.slots.find(s=>s.key===key);
+  return slot.opts[Math.min(picks[key]||0, slot.opts.length-1)];
+}
+function gsub(s){ return s.g!==undefined?s.g:(s.p==="I"?"I":s.p.toLowerCase()); }
+function lowerFirst(s){ return s==="I"?"I":s.charAt(0).toLowerCase()+s.slice(1); }
+
+function compose(frame,picks){
+  const o=k=>opt(frame,picks,k);
+  let p="",g="",e="";
+  switch(frame.id){
+    case "greet":{
+      const gr=o("g"),w=o("w"),t=o("t");
+      p=gr.p+", "+w.p+"!"+(t.p?" "+t.p:"");
+      g=gr.g+" "+w.g+(t.p?" — "+t.g:"");
+      e=gr.e+", "+w.e+"!"+(t.p?" "+t.e:"");
+      break;}
+    case "noneedis":{
+      const n=o("n"),a=o("a");
+      p=n.p+" "+a.p+".";
+      g=n.g+" "+a.g;
+      e=n.e+" "+n.be+" "+a.e+".";
+      break;}
+    case "stay":{
+      const s=o("s"),c=o("c");
+      p=s.p+" stay "+c.p+".";
+      g=gsub(s)+" STAY "+c.g;
+      e=s.cont+" "+c.e+(c.kind==="place"?"":" (right now)")+".";
+      break;}
+    case "time":{
+      const s=o("s"),t=o("t"),v=o("v");
+      if(t.kind==="hab"){
+        p="Every day "+lowerFirst(s.p)+" "+v.p+".";
+        g="every day "+gsub(s)+" "+v.g+" (no marker = habitual)";
+        e=s.e+" "+(s.third?v.s:v.base)+" every day.";
+      }else if(t.kind==="past"){
+        p=s.p+" wen "+v.p+"."; g=gsub(s)+" PAST "+v.g; e=s.e+" "+v.past+".";
+      }else if(t.kind==="fut"){
+        p=s.p+" goin "+v.p+"."; g=gsub(s)+" FUTURE "+v.g; e=s.cont+" going to "+v.base+".";
+      }else{
+        p=s.p+" pau "+v.p+"."; g=gsub(s)+" FINISH "+v.g; e=s.e+" already "+v.past+".";
+      }
+      break;}
+    case "getframe":{
+      const f=o("f"),q=o("q"),n=o("n"),w=o("w");
+      const tail=w.p?" "+w.p:"", tailG=w.p?" "+w.g:"", tailE=w.p?" "+w.e:"";
+      if(f.kind==="nomo"){
+        p="Nomo "+n.p+tail+"."; g="NO-MORE "+n.g+tailG; e=n.nomoE+tailE+".";
+      }else if(f.kind==="get"){
+        p="Get "+(q.p?q.p+" ":"")+n.p+tail+".";
+        g="GET(there-is) "+(q.g?q.g+" ":"")+n.g+tailG;
+        e="There "+n.be+" "+(q.e?q.e+" ":"")+n.e+tailE+".";
+      }else{
+        p="Had "+(q.p?q.p+" ":"")+n.p+tail+".";
+        g="HAD(there-was) "+(q.g?q.g+" ":"")+n.g+tailG;
+        e="There "+n.was+" "+(q.e?q.e+" ":"")+n.e+tailE+".";
+      }
+      break;}
+    case "negframe":{
+      const s=o("s"),n=o("n"),v=o("v");
+      p=s.p+" "+n.p+" "+v.p+".";
+      g=gsub(s)+" "+n.g+" "+v.g;
+      e=n.kind==="no"
+        ? s.e+" "+(s.third?"doesn't":"don't")+" "+v.base+"."
+        : s.e+" didn't "+v.base+".";
+      break;}
+    case "wantcan":{
+      const s=o("s"),m=o("m"),v=o("v");
+      p=s.p+" "+m.p+" "+v.p+".";
+      g=gsub(s)+" "+m.g+" "+v.g;
+      if(m.kind==="like") e=s.e+" "+(s.third?"wants":"want")+" to "+v.e+".";
+      else if(m.kind==="nolike") e=s.e+" "+(s.third?"doesn't want":"don't want")+" to "+v.e+".";
+      else if(m.kind==="can") e=s.e+" can "+v.e+".";
+      else e=s.e+" can't "+v.e+".";
+      break;}
+    case "foframe":{
+      const a=o("a"),v=o("v");
+      p=a.p+" fo "+v.p+".";
+      g=a.g+" FO(to) "+v.g;
+      e="It's "+a.e+" to "+v.e+".";
+      break;}
+    case "demframe":{
+      const n=o("n"),a=o("a");
+      p=n.p+" dem "+a.p+".";
+      g=n.e+" DEM(and-folks) "+a.g;
+      e=n.e+" and them "+a.e+".";
+      break;}
+    case "bumbaiframe":{
+      const w=o("w"),c=o("c");
+      p=w.p+", bumbai "+c.p+".";
+      g=w.g+", OR-ELSE "+c.g;
+      e=w.e+", or else "+c.e+".";
+      break;}
+  }
+  return {p,g,e};
+}
+
+function builderHTML(L){
+  const {frames,frame,idx}=frameFor(L.n);
+  const picks=picksFor(frame);
+  const out=compose(frame,picks);
+  let html=`<div class="card"><h2>🛠️ Build one sentence</h2><p class="sub">Pick da pieces — da pattern does da rest. One frame, planny sentences.</p>`;
+  if(frames.length>1){
+    html+=`<div class="framechips">`+frames.map((f,i)=>
+      `<button class="chip" data-frame="${i}" aria-pressed="${i===idx}"${i===idx?` style="background:${L.color};color:#fff;border-color:${L.color}"`:""}>${esc(f.name)}</button>`).join("")+`</div>`;
+  }
+  frame.slots.forEach(slot=>{
+    const isNomoQ=(frame.id==="getframe" && slot.key==="q" && opt(frame,picks,"f").kind==="nomo");
+    html+=`<div class="slotgroup"><div class="lbl">${esc(slot.label)}</div><div class="chips">`;
+    slot.opts.forEach((op,i)=>{
+      const sel=(picks[slot.key]||0)===i;
+      const label=op.p===""?"— none —":op.p;
+      html+=`<button class="chip" data-slot="${slot.key}" data-idx="${i}" aria-pressed="${sel}"${sel?` style="background:${L.color};color:#fff;border-color:${L.color}"`:""}${isNomoQ?" disabled":""}>${esc(label)}</button>`;
+    });
+    html+=`</div></div>`;
+  });
+  html+=`<div class="builderout">
+    <div class="big-p">${esc(out.p)}</div>
+    <div class="gloss">${esc(out.g)}</div>
+    <div class="eng">${esc(out.e)}</div>
+    <div class="rowbtns">
+      <button class="btn ghost" data-shuffle="1">🎲 Shuffle</button>
+    </div>
+  </div></div>`;
+  return html;
+}
+
+function noteHTML(note){
+  if(!note)return "";
+  const icon=note.kind==="story"?"📖":note.kind==="warn"?"⚠️":"🤙";
+  return `<div class="note ${note.kind}"><h4>${icon} ${esc(note.title)}</h4><p>${esc(note.text)}</p></div>`;
+}
+
+function patternsHTML(L){
+  let html="";
+  L.patterns.forEach(pt=>{
+    if(!pt.name && !pt.ex.length){
+      html+=`<div class="card">${noteHTML(pt.note)}</div>`;
+      return;
+    }
+    html+=`<div class="card pattern" style="border-left-color:${L.color}">
+      <h3>${esc(pt.name)}</h3>
+      <div class="frame">${esc(pt.frame)}</div>
+      <p class="rule">${esc(pt.rule)}</p>`;
+    pt.ex.forEach(ex=>{
+      html+=`<div class="exrow">
+        <div class="p">${esc(ex.p)}</div>
+        <div class="gloss">${esc(ex.g)}</div>
+        <div class="eng">${esc(ex.e)}</div>
+      </div>`;
+    });
+    html+=noteHTML(pt.note)+`</div>`;
+  });
+  return html;
+}
+
+function wordsHTML(){
+  const themes=[{id:"all",name:"All"}].concat(THEMES);
+  let html=`<div class="card"><h2>📚 Da Words</h2>
+    <p class="sub">${VOCAB.length} high-frequency words an phrases. Da origin tags tell da true story: Pidgin is a language woven by many peoples. Da sound-spellings show roughly how um sounds — real speakers get da real sound. Tap ✓ when you know um.</p>
+    <div class="chips" style="margin-top:10px">`;
+  themes.forEach(t=>{
+    const sel=state.wordTheme===t.id;
+    html+=`<button class="chip" data-wtheme="${t.id}" aria-pressed="${sel}"${sel?` style="background:var(--accent);color:#fff;border-color:var(--accent)"`:""}>${esc(t.name)}</button>`;
+  });
+  html+=`</div><div class="wordgrid">`;
+  const list=VOCAB.filter(v=>state.wordTheme==="all"||v.t===state.wordTheme);
+  list.forEach(v=>{
+    const known=!!state.vocab[v.w];
+    html+=`<div class="wordcard">
+      <div style="min-width:0">
+        <div class="w">${esc(v.w)} ${v.flag?`<span class="flagged">⚠ ${esc(v.flag)}</span>`:""}</div>
+        <div class="m">${esc(v.m)}</div>
+        ${v.say?`<div class="meta">sound like: “${esc(v.say)}”</div>`:""}
+        <div class="meta"><span class="origintag" style="background:${ORIGINS[v.o]}">${esc(v.o)}</span>${v.n?" "+esc(v.n):""}</div>
+      </div>
+      <button class="knowbtn" data-know="${esc(v.w)}" aria-pressed="${known}" aria-label="Mark known: ${esc(v.w)}">✓</button>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  return html;
+}
+
+function renderLearn(){
+  const L=levelOf(state.sel);
+  const unlocked=isUnlocked(L.n);
+  let html=aboutBox();
+  html+=`<div class="card"><h2>Pick your level</h2><p class="sub">Each level unlocks afta ${REPS_TO_UNLOCK} correct reps in da one befo. (Or unlock um anyway — you da boss.)</p><div class="dial">`;
+  LEVELS.forEach(l=>{
+    const ul=isUnlocked(l.n);
+    html+=`<button class="dialbtn${ul?"":" locked"}" data-dial="${l.n}" aria-pressed="${l.n===state.sel}">
+      <span class="bub" style="background:${l.color}">${ul?l.n:"🔒"}</span>
+      <span class="nm">${esc(l.name)}</span></button>`;
+  });
+  html+=`</div></div>`;
+
+  const r=state.reps[L.n]||0;
+  html+=`<div class="levelhead" style="background:${L.tint};border-left:6px solid ${L.color}">
+    <h2><span class="lvl-tag" style="background:${L.color}">Level ${L.n}</span> ${esc(L.name)}</h2>
+    <p class="sub" style="margin-top:4px"><b>${esc(L.sub)}</b> — ${esc(L.intro)}</p>`;
+  if(unlocked){
+    html+=`<div class="bar" aria-hidden="true"><div class="fill" style="width:${Math.min(100,r/REPS_TO_UNLOCK*100)}%;background:${L.color}"></div></div>
+      <p class="small" style="margin-top:4px">${r}/${REPS_TO_UNLOCK} correct reps hea${L.n<8?" → unlocks Level "+(L.n+1):" — you stay at da top!"}</p></div>`;
+  }else{
+    const prev=L.n-1, have=state.reps[prev]||0;
+    html+=`<p class="small" style="margin-top:8px">🔒 Dis level stay locked. Get ${have}/${REPS_TO_UNLOCK} correct reps in Level ${prev} (${esc(levelOf(prev).name)}) — practice in Try Say or Listen Up. Or:</p>
+      <div class="rowbtns"><button class="btn" data-unlock="${L.n}">🔓 Unlock anyway</button></div>
+      <hr class="divider"><p class="small">Waiting inside: ${L.patterns.filter(p=>p.name).map(p=>esc(p.name)).join(" · ")}</p></div>`;
+    $("#view-learn").innerHTML=html;
+    return;
+  }
+
+  html+=`<div class="seg">
+    <button data-lm="patterns" aria-pressed="${state.learnMode==="patterns"}">Patterns</button>
+    <button data-lm="words" aria-pressed="${state.learnMode==="words"}">Da Words</button>
+  </div>`;
+  if(state.learnMode==="patterns"){
+    html+=builderHTML(L)+patternsHTML(L);
+  }else{
+    html+=wordsHTML();
+  }
+  $("#view-learn").innerHTML=html;
+}
+
+/* ===================== PRACTICE ===================== */
+
+function sentencePool(){
+  const lv=unlockedLevels();
+  const pool=[];
+  FRAMES.filter(f=>lv.includes(f.level)).forEach(f=>pool.push({type:"frame",f}));
+  LEVELS.filter(L=>lv.includes(L.n)).forEach(L=>L.patterns.forEach(pt=>pt.ex.forEach(ex=>{
+    pool.push({type:"ex",level:L.n,pat:pt.id,p:ex.p,g:ex.g,e:ex.e});
+  })));
+  return pool;
+}
+function randomPicks(f){
+  const p={};
+  f.slots.forEach(s=>p[s.key]=rnd(s.opts.length));
+  return p;
+}
+function genSentence(frameOnly){
+  let pool=sentencePool();
+  if(frameOnly) pool=pool.filter(it=>it.type==="frame");
+  if(!pool.length) return null;
+  for(let tries=0;tries<6;tries++){
+    const it=pick(pool);
+    let item;
+    if(it.type==="frame"){
+      const picks=randomPicks(it.f);
+      const out=compose(it.f,picks);
+      item={p:out.p,g:out.g,e:out.e,level:it.f.level,pat:it.f.id};
+    }else{
+      item={p:it.p,g:it.g,e:it.e,level:it.level,pat:it.pat};
+    }
+    if(!ui.lastP || item.p!==ui.lastP){ ui.lastP=item.p; return item; }
+  }
+  return null;
+}
+
+function statBar(){
+  return `<div class="statrow">
+    <div class="stat"><div class="v">🤙 ${state.streak}</div><div class="k">day streak</div></div>
+    <div class="stat"><div class="v">${state.todayCount}</div><div class="k">reps today</div></div>
+    <div class="stat"><div class="v">${state.total}</div><div class="k">all-time reps</div></div>
+  </div>`;
+}
+function lvlChip(n){
+  const L=levelOf(n);
+  return `<span class="lvlchip" style="background:${L.color}">Lvl ${n} · ${esc(L.name)}</span>`;
+}
+
+function renderPractice(){
+  let html=statBar();
+  html+=`<div class="seg">
+    <button data-pmode="say" aria-pressed="${state.practiceMode==="say"}">Say Um</button>
+    <button data-pmode="build" aria-pressed="${state.practiceMode==="build"}">Build Um</button>
+  </div>`;
+  if(state.practiceMode==="say") html+=sayHTML();
+  else html+=buildHTML();
+  $("#view-practice").innerHTML=html;
+}
+
+function sayHTML(){
+  if(!ui.say){ ui.say=genSentence(false); ui.sayRevealed=false; }
+  const it=ui.say;
+  if(!it) return `<div class="card">No prompts yet — go learn small kine first!</div>`;
+  let html=`<div class="card promptcard">${lvlChip(it.level)}
+    <div class="lead" style="margin-top:10px">Say um in Pidgin, out loud:</div>
+    <div class="main">“${esc(it.e)}”</div>`;
+  if(!ui.sayRevealed){
+    html+=`<p class="small">Say your best Pidgin version out loud — nobody stay listening except you. Den check.</p>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn primary" data-revealsay="1">Show da Pidgin</button>
+        <button class="btn ghost" data-skipsay="1">Skip</button>
+      </div>`;
+  }else{
+    html+=`<div class="reveal">
+      <div class="big-p">${esc(it.p)}</div>
+      <div class="gloss">${esc(it.g)}</div>
+      <p class="small" style="margin-top:10px">How you went do? Grade yourself honest — close counts.</p>
+      <div class="gradebtns">
+        <button class="btn good" data-grade="1">✓ Got um</button>
+        <button class="btn bad" data-grade="0">✗ Not yet</button>
+      </div>
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function newBuild(){
+  const it=genSentence(true);
+  if(!it){ ui.build=null; return; }
+  const words=it.p.replace(/[.,!?—]/g,"").split(/\s+/).filter(Boolean);
+  let tiles=shuffle(words);
+  if(words.length>1){
+    let guard=0;
+    while(tiles.join(" ")===words.join(" ") && guard++<8) tiles=shuffle(words);
+  }
+  ui.build={item:it, words, tiles};
+  ui.buildChosen=[]; ui.buildDone=null;
+}
+function buildHTML(){
+  if(!ui.build) newBuild();
+  if(!ui.build) return `<div class="card">No build prompts yet — go learn small kine first!</div>`;
+  const {item,tiles}=ui.build;
+  const used=ui.buildChosen;
+  let html=`<div class="card promptcard">${lvlChip(item.level)}
+    <div class="lead" style="margin-top:10px">Build da Pidgin fo:</div>
+    <div class="main">“${esc(item.e)}”</div>
+    <div class="gloss" style="text-align:center">${esc(item.g)}</div>
+    <div class="buildarea" aria-label="Your sentence">`;
+  used.forEach((ti,pos)=>{
+    html+=`<button class="tile" data-tilerem="${pos}">${esc(tiles[ti])}</button>`;
+  });
+  if(!used.length) html+=`<span class="small" style="align-self:center;margin:auto">tap da tiles below, in order</span>`;
+  html+=`</div><div class="tilepool">`;
+  tiles.forEach((w,i)=>{
+    const spent=used.includes(i);
+    html+=`<button class="tile" data-tileadd="${i}" ${spent?"disabled":""}>${esc(w)}</button>`;
+  });
+  html+=`</div>`;
+  if(ui.buildDone===null){
+    html+=`<div class="rowbtns" style="justify-content:center;margin-top:14px">
+      <button class="btn primary" data-checkbuild="1" ${used.length===tiles.length?"":"disabled"}>Check um</button>
+      <button class="btn ghost" data-skipbuild="1">Skip</button>
+    </div>`;
+  }else{
+    html+=`<div class="reveal">
+      <p style="font-weight:700">${ui.buildDone?"✓ Das it!":"✗ Not quite — hea da kine:"}</p>
+      <div class="big-p">${esc(item.p)}</div>
+      <div class="gloss">${esc(item.g)}</div>
+      <div class="rowbtns">
+        <button class="btn primary" data-nextbuild="1">Next one →</button>
+      </div>
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+/* ===================== LISTEN ===================== */
+
+function newListenQ(){
+  if(state.compKind==="words"){
+    const v=pick(VOCAB);
+    const sameTheme=VOCAB.filter(x=>x.t===v.t&&x.w!==v.w);
+    const others=VOCAB.filter(x=>x.w!==v.w);
+    const dis=[];
+    const src=shuffle(sameTheme.length>=3?sameTheme:others);
+    for(const x of src){ if(dis.length<3 && x.m!==v.m) dis.push(x.m); }
+    const choices=shuffle([v.m].concat(dis));
+    ui.lq={kind:"word", v, choices, answer:choices.indexOf(v.m)};
+  }else{
+    const it=genSentence(false);
+    if(!it){ ui.lq=null; return; }
+    const dis=[];
+    let guard=0;
+    while(dis.length<3 && guard++<40){
+      const o=genSentence(false);
+      if(o && o.e!==it.e && !dis.includes(o.e)) dis.push(o.e);
+    }
+    const choices=shuffle([it.e].concat(dis));
+    ui.lq={kind:"sent", it, choices, answer:choices.indexOf(it.e)};
+  }
+  ui.lAnswered=-1;
+}
+
+function renderListen(){
+  let html=`<div class="seg">
+    <button data-lmode="comp" aria-pressed="${state.listenMode==="comp"}">Wat Dey Said</button>
+    <button data-lmode="contrast" aria-pressed="${state.listenMode==="contrast"}">Da Tricky Kine</button>
+  </div>`;
+  if(state.listenMode==="comp") html+=compHTML();
+  else html+=contrastHTML();
+  $("#view-listen").innerHTML=html;
+}
+
+function compHTML(){
+  let html=`<div class="chips" style="margin-top:12px">
+    <button class="chip" data-ckind="words" aria-pressed="${state.compKind==="words"}"${state.compKind==="words"?` style="background:var(--ocean);color:#fff;border-color:var(--ocean)"`:""}>Words</button>
+    <button class="chip" data-ckind="sents" aria-pressed="${state.compKind==="sents"}"${state.compKind==="sents"?` style="background:var(--ocean);color:#fff;border-color:var(--ocean)"`:""}>Sentences</button>
+  </div>`;
+  if(!ui.lq || (ui.lq.kind==="word")!==(state.compKind==="words")) newListenQ();
+  const q=ui.lq;
+  if(!q) return html+`<div class="card">Nothing hea yet — unlock more levels first!</div>`;
+  const promptText=q.kind==="word"?q.v.w:q.it.p;
+  html+=`<div class="card promptcard">
+    ${q.kind==="sent"?lvlChip(q.it.level):`<span class="lvlchip" style="background:#5C6B73">Word kine</span>`}
+    <div class="lead" style="margin-top:10px">Wat dis mean?</div>
+    <div class="main">“${esc(promptText)}”</div>
+    ${q.kind==="word"&&q.v.say?`<div class="small">sound like: “${esc(q.v.say)}”</div>`:""}
+    <div class="choices">`;
+  q.choices.forEach((c,i)=>{
+    let cls="choice";
+    if(ui.lAnswered>=0){
+      if(i===q.answer)cls+=" correct";
+      else if(i===ui.lAnswered)cls+=" wrong";
+    }
+    html+=`<button class="${cls}" data-choice="${i}" ${ui.lAnswered>=0?"disabled":""}>${esc(c)}</button>`;
+  });
+  html+=`</div>`;
+  if(ui.lAnswered>=0){
+    if(q.kind==="word"){
+      const v=q.v;
+      html+=`<div class="reveal"><div class="meta"><span class="origintag" style="background:${ORIGINS[v.o]}">${esc(v.o)}</span> ${v.n?esc(v.n):""}</div></div>`;
+    }else{
+      html+=`<div class="reveal"><div class="gloss">${esc(q.it.g)}</div><div class="eng">${esc(q.it.e)}</div></div>`;
+    }
+    html+=`<div class="rowbtns" style="justify-content:center"><button class="btn primary" data-nextq="1">Next one →</button></div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function contrastHTML(){
+  let html=`<div class="chips" style="margin-top:12px">`;
+  CONTRASTS.forEach(c=>{
+    const sel=ui.cset===c.id;
+    html+=`<button class="chip" data-cset="${c.id}" aria-pressed="${sel}"${sel?` style="background:${levelOf(c.level).color};color:#fff;border-color:${levelOf(c.level).color}"`:""}>${c.icon} ${esc(c.name)}</button>`;
+  });
+  html+=`</div>`;
+  const set=CONTRASTS.find(c=>c.id===ui.cset);
+  const idx=(ui.cIdx[set.id]||0)%set.items.length;
+  const item=set.items[idx];
+  html+=`<div class="card promptcard">${lvlChip(set.level)}
+    <p class="small" style="margin-top:8px">${esc(set.blurb)}</p>
+    <div class="big-p" style="font-size:19px;margin-top:12px">“${esc(item.play)}”</div>
+    <div class="lead" style="margin-top:10px">${esc(item.q)}</div>
+    <div class="choices">`;
+  item.ch.forEach((c,i)=>{
+    let cls="choice";
+    if(ui.cAnswered>=0){
+      if(i===item.a)cls+=" correct";
+      else if(i===ui.cAnswered)cls+=" wrong";
+    }
+    html+=`<button class="${cls}" data-cchoice="${i}" ${ui.cAnswered>=0?"disabled":""}>${esc(c)}</button>`;
+  });
+  html+=`</div>`;
+  if(ui.cAnswered>=0){
+    html+=`<div class="note use" style="text-align:left"><h4>🎓 Why</h4><p>${esc(item.why)}</p></div>
+      <div class="rowbtns" style="justify-content:center"><button class="btn primary" data-cnext="1">Next one →</button></div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+/* ===================== REAL KINE ===================== */
+
+function renderReal(){
+  let html=`<div class="card"><h2>🌴 Real Kine</h2><p class="sub">Pidgin you going actually meet — on shirts, menus, signs, an out of aunty's mouth. Decode um hea first.</p></div>`;
+  REALKINE.forEach(sec=>{
+    html+=`<div class="card"><h2>${esc(sec.sec)}</h2>`;
+    sec.items.forEach(it=>{
+      html+=`<div class="realitem">
+        <div class="p">${esc(it.p)}</div><div class="n">${esc(it.n)}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`<div class="card"><h2>📚 Da real classroom</h2><p class="sub">Dis app is training wheels. Da language lives in books, stories, comedy, music, an everyday talk — go get um from da source:</p>`;
+  RESOURCES.forEach(r=>{
+    html+=`<div class="resource"><b>${esc(r.b)}</b><div class="n small">${esc(r.n)}</div></div>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="note use"><h4>🌺 One small kine note</h4>
+    <p>Pidgin belongs to da local community — to da people who wen grow up wit um, get scolded in um, an love in um. Dis app is fo understanding an appreciation first. If you stay new: listen plenny before you talk. When you do talk, keep um natural an low-key — if it not natural, no force um. Real speakers, writers, an kūpuna are da true teachers; da rest of us stay guests at da table, an lucky fo be hea.</p></div>`;
+  $("#view-real").innerHTML=html;
+}
+
+/* ===================== PROGRESS ===================== */
+
+function renderProgress(){
+  let html=statBar();
+  html+=`<div class="card"><h2>Da levels</h2><p class="sub">"How you stay?" — hea's how you stay.</p>`;
+  LEVELS.forEach(L=>{
+    const ul=isUnlocked(L.n);
+    const r=state.reps[L.n]||0;
+    const pct=Math.min(100,r/REPS_TO_UNLOCK*100);
+    html+=`<div class="lvlprog">
+      <div class="bub" style="background:${ul?L.color:"#B4C6B9"}">${ul?L.n:"🔒"}</div>
+      <div class="info">
+        <b>${esc(L.name)}</b> <span class="small">· ${esc(L.sub)}</span>
+        <div class="bar"><div class="fill" style="width:${pct}%;background:${L.color}"></div></div>
+        <div class="small">${ul?`${r}/${REPS_TO_UNLOCK} correct reps${L.n<8?" → unlocks Level "+(L.n+1):""}`:`locked — finish Level ${L.n-1} first`}</div>
+      </div>
+      ${ul?"":`<button class="btn" style="flex:0 0 auto" data-unlock="${L.n}">🔓</button>`}
+    </div>`;
+  });
+  html+=`</div>`;
+
+  const patKeys=Object.keys(state.pat).filter(k=>PAT_NAMES[k]);
+  html+=`<div class="card"><h2>Pattern mastery</h2>`;
+  if(!patKeys.length){
+    html+=`<p class="sub">Nothing yet — go make some reps in Try Say an Wat Dat Mean. Bumbai dis fills up.</p>`;
+  }else{
+    patKeys.sort((a,b)=>(PAT_NAMES[a].level-PAT_NAMES[b].level));
+    patKeys.forEach(k=>{
+      const p=state.pat[k];
+      const pct=p.tries?Math.round(p.ok/p.tries*100):0;
+      const lv=PAT_NAMES[k].level;
+      const col=lv?levelOf(lv).color:"#5C6B73";
+      html+=`<div class="masteryrow">
+        <span class="nm">${esc(PAT_NAMES[k].name)}${lv?` <span class="small">(Lvl ${lv})</span>`:""}</span>
+        <div class="bar"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+        <span class="small" style="width:64px;text-align:right">${p.ok}/${p.tries} (${pct}%)</span>
+      </div>`;
+    });
+  }
+  html+=`</div>`;
+
+  const known=VOCAB.filter(v=>state.vocab[v.w]);
+  html+=`<div class="card"><h2>Words you know</h2>
+    <p class="sub">${known.length} of ${VOCAB.length} — an look wea dey come from. Dis chart IS da history lesson: one language, many peoples.</p>`;
+  const counts={};
+  Object.keys(ORIGINS).forEach(o=>counts[o]={known:0,total:0});
+  VOCAB.forEach(v=>{ counts[v.o].total++; if(state.vocab[v.w])counts[v.o].known++; });
+  if(known.length){
+    html+=`<div class="originbar">`;
+    Object.keys(ORIGINS).forEach(o=>{
+      if(counts[o].known>0){
+        html+=`<div style="flex:${counts[o].known};background:${ORIGINS[o]}" title="${o}: ${counts[o].known}"></div>`;
+      }
+    });
+    html+=`</div>`;
+  }
+  html+=`<div class="originkey">`;
+  Object.keys(ORIGINS).forEach(o=>{
+    if(counts[o].total>0){
+      html+=`<span><span class="dot" style="background:${ORIGINS[o]}"></span>${o} ${counts[o].known}/${counts[o].total}</span>`;
+    }
+  });
+  html+=`</div></div>`;
+
+  html+=`<div class="card"><h2>Start ova</h2>
+    <p class="sub">Wipes all progress on dis device — levels, reps, streak, words. No can undo.</p>
+    <div class="rowbtns"><button class="btn bad" data-reset="1">Reset everything</button></div></div>`;
+  $("#view-progress").innerHTML=html;
+}
+
+/* ===================== EVENTS ===================== */
+
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  const d=b.dataset;
+
+  if(d.dial!==undefined){ state.sel=+d.dial; saveState(); renderLearn(); return; }
+  if(d.unlock!==undefined){
+    state.unlocked[d.unlock]=true; saveState();
+    toast("Shoots! Level "+d.unlock+" stay open. 🔓","good");
+    render(); return;
+  }
+  if(d.lm!==undefined){ state.learnMode=d.lm; saveState(); renderLearn(); return; }
+  if(d.frame!==undefined){ ui.bFrame[state.sel]=+d.frame; renderLearn(); return; }
+  if(d.slot!==undefined){
+    const {frame}=frameFor(state.sel);
+    picksFor(frame)[d.slot]=+d.idx;
+    renderLearn(); return;
+  }
+  if(d.shuffle!==undefined){
+    const {frame}=frameFor(state.sel);
+    ui.bPicks[frame.id]=randomPicks(frame);
+    renderLearn(); return;
+  }
+  if(d.wtheme!==undefined){ state.wordTheme=d.wtheme; saveState(); renderLearn(); return; }
+  if(d.know!==undefined){
+    state.vocab[d.know]=!state.vocab[d.know];
+    if(!state.vocab[d.know]) delete state.vocab[d.know];
+    saveState(); renderLearn(); return;
+  }
+
+  if(d.pmode!==undefined){ state.practiceMode=d.pmode; saveState(); renderPractice(); return; }
+  if(d.revealsay!==undefined){ ui.sayRevealed=true; renderPractice(); return; }
+  if(d.skipsay!==undefined){ ui.say=null; renderPractice(); return; }
+  if(d.grade!==undefined){
+    const ok=d.grade==="1";
+    recordResult(ui.say.level, ui.say.pat, ok);
+    toast(ok?pick(GOOD_TOASTS):pick(MISS_TOASTS), ok?"good":"miss");
+    ui.say=null; renderPractice(); return;
+  }
+  if(d.tileadd!==undefined){ ui.buildChosen.push(+d.tileadd); renderPractice(); return; }
+  if(d.tilerem!==undefined){ ui.buildChosen.splice(+d.tilerem,1); renderPractice(); return; }
+  if(d.checkbuild!==undefined){
+    const {item,words,tiles}=ui.build;
+    const made=ui.buildChosen.map(i=>tiles[i]).join(" ").toLowerCase();
+    const ok=made===words.join(" ").toLowerCase();
+    ui.buildDone=ok;
+    recordResult(item.level, item.pat, ok);
+    toast(ok?pick(GOOD_TOASTS):pick(MISS_TOASTS), ok?"good":"miss");
+    renderPractice(); return;
+  }
+  if(d.skipbuild!==undefined || d.nextbuild!==undefined){ newBuild(); renderPractice(); return; }
+
+  if(d.lmode!==undefined){ state.listenMode=d.lmode; saveState(); renderListen(); return; }
+  if(d.ckind!==undefined){ state.compKind=d.ckind; saveState(); ui.lq=null; renderListen(); return; }
+  if(d.choice!==undefined){
+    if(ui.lAnswered>=0)return;
+    ui.lAnswered=+d.choice;
+    const q=ui.lq;
+    const ok=ui.lAnswered===q.answer;
+    if(q.kind==="word"){
+      if(ok) state.vocab[q.v.w]=true;
+      recordResult(null,"vocabquiz",ok);
+    }else{
+      recordResult(q.it.level, q.it.pat, ok);
+    }
+    toast(ok?pick(GOOD_TOASTS):pick(MISS_TOASTS), ok?"good":"miss");
+    renderListen(); return;
+  }
+  if(d.nextq!==undefined){ newListenQ(); renderListen(); return; }
+  if(d.cset!==undefined){ ui.cset=d.cset; ui.cAnswered=-1; renderListen(); return; }
+  if(d.cchoice!==undefined){
+    if(ui.cAnswered>=0)return;
+    ui.cAnswered=+d.cchoice;
+    const set=CONTRASTS.find(c=>c.id===ui.cset);
+    const idx=(ui.cIdx[set.id]||0)%set.items.length;
+    const ok=ui.cAnswered===set.items[idx].a;
+    recordResult(set.level, set.id, ok);
+    toast(ok?pick(GOOD_TOASTS):pick(MISS_TOASTS), ok?"good":"miss");
+    renderListen(); return;
+  }
+  if(d.cnext!==undefined){
+    ui.cIdx[ui.cset]=((ui.cIdx[ui.cset]||0)+1);
+    ui.cAnswered=-1;
+    renderListen(); return;
+  }
+
+  if(d.reset!==undefined){
+    if(confirm("Fo real — wipe all progress? No can undo.")){
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      state=defaultState();
+      toast("Fresh start. A hui hou to your old streak. 🌺");
+      render();
+    }
+    return;
+  }
+});
+
+/* ---- go ---- */
+render();
+
+</script>
+</body>
+</html>
